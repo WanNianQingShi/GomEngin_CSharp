@@ -1,0 +1,608 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GomEngine 游戏引擎 — 整体架构与运行流程文档</title>
+<style>
+  :root {
+    --bg: #0f1626;
+    --panel: #1a2438;
+    --panel2: #14203a;
+    --border: #2c3a5c;
+    --text: #dbe4f4;
+    --text-dim: #8fa3c4;
+    --accent: #4ea1ff;
+    --accent2: #7bd88f;
+    --accent3: #ffb86b;
+    --accent4: #ff7b9c;
+    --code-bg: #0b101d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    line-height: 1.7;
+    padding: 0 24px 80px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+
+  header {
+    text-align: center;
+    padding: 56px 20px 40px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+    background: linear-gradient(180deg, #16233f 0%, var(--bg) 100%);
+  }
+  header h1 {
+    font-size: 2.3rem;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header .sub { color: var(--text-dim); margin-top: 10px; font-size: 1.05rem; }
+  header .tags { margin-top: 16px; }
+  .tag {
+    display: inline-block;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    border-radius: 20px;
+    padding: 4px 14px;
+    margin: 4px;
+    font-size: 0.85rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin: 52px 0 18px;
+    padding-left: 12px;
+    border-left: 4px solid var(--accent);
+    color: #fff;
+  }
+  h3 { font-size: 1.12rem; margin: 26px 0 10px; color: var(--accent2); }
+  h4 { margin: 18px 0 8px; color: var(--accent3); }
+
+  p { margin: 10px 0; color: var(--text); }
+  .dim { color: var(--text-dim); }
+  ul, ol { margin: 8px 0 8px 24px; }
+  li { margin: 4px 0; }
+
+  code {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 0.88em;
+    color: var(--accent3);
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+    margin: 12px 0;
+  }
+  pre code { background: none; border: none; padding: 0; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--panel2); color: #fff; }
+  td { background: var(--panel); }
+  tr:hover td { background: #1d2b4a; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 14px 0;
+  }
+  .card-title {
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .card-title .en { color: var(--accent); font-family: Consolas, monospace; margin-left: 6px; font-size: 0.9em; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  @media (max-width: 820px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+  .layer {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel2);
+    padding: 14px 16px;
+    margin: 10px 0;
+  }
+  .layer .lname {
+    font-weight: 700;
+    color: var(--accent3);
+    font-size: 0.95rem;
+    margin-bottom: 4px;
+  }
+  .layer .lcnt { color: var(--text-dim); font-size: 0.9rem; }
+  .box-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .enginebox {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-family: Consolas, monospace;
+    font-size: 0.85rem;
+  }
+  .arrow-line { text-align: center; color: var(--accent); font-size: 1.2rem; margin: 2px 0; }
+
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin: 18px 0;
+  }
+  .flow-step {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    position: relative;
+  }
+  .flow-step .no {
+    position: absolute;
+    top: -10px;
+    left: 10px;
+    background: var(--accent);
+    color: #0b101d;
+    font-weight: 700;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    font-size: 0.75rem;
+  }
+  .flow-step .t { font-weight: 600; color: #fff; }
+  .flow-step .d { font-size: 0.8rem; color: var(--text-dim); }
+
+  .note {
+    background: #1c2a1e;
+    border: 1px solid #33503a;
+    border-left: 4px solid var(--accent2);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin: 12px 0;
+    font-size: 0.92rem;
+  }
+  .note.warn { background: #2e2416; border-color: #5a4a25; border-left-color: var(--accent3); }
+
+  .mermaid-like {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+    margin: 12px 0;
+  }
+  footer {
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>GomEngine 引擎架构文档</h1>
+  <div class="sub">一个基于 C# / .NET 10 + OpenTK(OpenGL 4) 的 Unity 风格游戏引擎 —— 架构总览与运行流程分析</div>
+  <div class="tags">
+    <span class="tag">C# 12</span>
+    <span class="tag">.NET 10</span>
+    <span class="tag">OpenTK 4.9.4</span>
+    <span class="tag">OpenGL 4</span>
+    <span class="tag">StbImageSharp 2.30</span>
+    <span class="tag">ECS-Like 组件系统</span>
+  </div>
+</header>
+
+<!-- ================= 一、引擎概览 ================= -->
+<h2>一、引擎整体概览</h2>
+<p>
+  <strong>GomEngine</strong> 是一个以 <strong>Unity 体系为范本</strong>的轻量级游戏引擎库，
+  采用 <strong>GameObject / Component（组件式）</strong>架构，将游戏内容与引擎基础设施解耦：
+  游戏逻辑写在派生自 <code>GE_GameProgram</code> 的程序里，场景由千百个"游戏对象 + 组件"构成，
+  渲染则由可插拔的 <em>Render Task（渲染任务）</em> 流水线完成。
+</p>
+<div class="card">
+  <div class="card-title">技术底座 <span class="en">Technology Stack</span></div>
+  <table>
+    <tr><th>依赖库</th><th>版本</th><th>承担职责</th></tr>
+    <tr><td><code>OpenTK</code></td><td>4.9.4</td><td>窗口管理（<code>GameWindow</code> 主循环）、OpenGL 4 绑定、数学库（矩阵/向量/四元数）</td></tr>
+    <tr><td><code>StbImageSharp</code></td><td>2.30.15</td><td>纹理 / 图片资源解码（加载 PNG 等）</td></tr>
+    <tr><td>目标框架</td><td>.NET 10.0 (net10.0)</td><td>编译运行环境，启用 ImplicitUsings 与 Nullable</td></tr>
+  </table>
+</div>
+
+<h3>架构的分层视图</h3>
+<div class="layer">
+  <div class="lname">① 入口层 · Program</div>
+  <div class="lcnt">程序入口 + 示例游戏程序（实际玩法逻辑在此编写）</div>
+  <div class="box-row">
+    <span class="enginebox" style="border-left-color: var(--accent)">Program.cs (Main)</span>
+    <span class="enginebox" style="border-left-color: var(--accent)">GE_SimpleMeshRendPrograme</span>
+    <span class="enginebox" style="border-left-color: var(--accent)">GE_ImageViewPrograme</span>
+    <span class="enginebox" style="border-left-color: var(--accent)">GE_LoopOutputText (示例组件)</span>
+  </div>
+</div>
+<div class="arrow-line">▲ 派生</div>
+<div class="layer">
+  <div class="lname">② 游戏程序层 · GE_GameProgram</div>
+  <div class="lcnt">引擎主类：窗口 + 游戏主循环 + 生命周期回调（相当于 Unity 的宿主 / 游戏运行时 Shell）</div>
+  <div class="box-row">
+    <span class="enginebox" style="border-left-color: var(--accent2)">GE_GameProgram (继承 GameWindow)</span>
+    <span class="enginebox" style="border-left-color: var(--accent2)">GE_GameProgramProfile</span>
+    <span class="enginebox" style="border-left-color: var(--accent2)">GE_Component.GameTime</span>
+    <span class="enginebox" style="border-left-color: var(--accent2)">GE_Scene</span>
+  </div>
+</div>
+<div class="arrow-line">▲ 驱动</div>
+<div class="layer">
+  <div class="lname">③ 场景与游戏对象层</div>
+  <div class="lcnt">场景资源容器 → 游戏对象列表 → 每个对象挂载若干组件</div>
+  <div class="box-row">
+    <span class="enginebox" style="border-left-color: var(--accent3)">GE_Scene</span>
+    <span class="enginebox" style="border-left-color: var(--accent3)">GE_SceneAssets</span>
+    <span class="enginebox" style="border-left-color: var(--accent3)">GE_GameObject</span>
+    <span class="enginebox" style="border-left-color: var(--accent3)">GE_GameObjectLoopRun</span>
+  </div>
+</div>
+<div class="arrow-line">▲ 调用</div>
+<div class="layer">
+  <div class="lname">④ 组件层 · GE_Component</div>
+  <div class="lcnt">组件基类 + 内置组件（数据型，负责变换/相机/网格渲染）</div>
+  <div class="box-row">
+    <span class="enginebox" style="border-left-color: var(--accent4)">GE_Component (基类)</span>
+    <span class="enginebox" style="border-left-color: var(--accent4)">GE_Transform</span>
+    <span class="enginebox" style="border-left-color: var(--accent4)">GE_Camera</span>
+    <span class="enginebox" style="border-left-color: var(--accent4)">GE_MeshFilter</span>
+    <span class="enginebox" style="border-left-color: var(--accent4)">GE_MeshRenderer</span>
+    <span class="enginebox" style="border-left-color: var(--accent4)">GE_GameObjectProps</span>
+  </div>
+</div>
+<div class="arrow-line">▲ 使用</div>
+<div class="layer">
+  <div class="lname">⑤ 渲染子系统 · Rendering Pipeline</div>
+  <div class="lcnt">渲染任务、注册的 RenderTarget、材质/着色器/网格，完成离屏渲染后呈现到屏幕</div>
+  <div class="box-row">
+    <span class="enginebox" style="border-left-color: #c792ea">GE_RendTask</span>
+    <span class="enginebox" style="border-left-color: #c792ea">GE_MeshRendTask</span>
+    <span class="enginebox" style="border-left-color: #c792ea">GE_2DRenderTexture / GraphicTool</span>
+    <span class="enginebox" style="border-left-color: #c792ea">GE_Mesh / GE_BuiltinMesh</span>
+    <span class="enginebox" style="border-left-color: #c792ea">GE_Material</span>
+    <span class="enginebox" style="border-left-color: #c792ea">GE_Shader</span>
+  </div>
+</div>
+
+<!-- ================= 二、核心类详解 ================= -->
+<h2>二、核心类与职责详解</h2>
+
+<h3>1. GE_GameProgram —— 引擎心脏（窗口 + 主循环）</h3>
+<div class="card">
+  <p>位于 <code>Libs\GomEngine\Engine\GE_GameProgram.cs</code>，继承 OpenTK 的 <code>GameWindow</code>。
+  它是引擎与操作系统的对接层，也是向游戏程序暴露生命周期的地方。</p>
+  <table>
+    <tr><th>成员</th><th>类型 / 说明</th></tr>
+    <tr><td><code>Scene</code></td><td>当前场景（内含 <code>sceneAssets</code> 资源容器）</td></tr>
+    <tr><td><code>GameTime</code></td><td>帧间信息：<code>deltaTime</code> 与 <code>summedTime</code></td></tr>
+    <tr><td><code>GameObjectListLoopRunner</code></td><td>每帧对场景所有 GameObject 的组件做遍历更新的调度器</td></tr>
+    <tr><td><code>OnLoad()</code></td><td>窗口创建后：调用 <code>InitializeGame()</code> + <code>PrepareRenderQueue()</code></td></tr>
+    <tr><td><code>OnUpdateFrame()</code></td><td>逻辑帧：更新 <code>GameTime</code>，调用 <code>RunComponentQueue()</code>，检查 ESC 关闭</td></tr>
+    <tr><td><code>OnRenderFrame()</code></td><td>渲染帧：调用 <code>RunRenderQueue()</code>，最后 <code>SwapBuffers()</code> 呈现</td></tr>
+    <tr><td><code>OnFramebufferResize()</code></td><td>窗口尺寸变化：更新 <code>GL.Viewport</code> 与窗口宽高</td></tr>
+    <tr><td><code>InitializeGame() / PrepareRenderQueue() / RunComponentQueue() / RunRenderQueue()</code></td><td>四个 <strong>virtual</strong> 扩展点，可由子类重写</td></tr>
+  </table>
+</div>
+
+<div class="note">
+  💡 设计要点：引擎框架与具体游戏通过 <strong>虚方法模板方法模式</strong> 解耦，并在逻辑循环（<code>RunComponentQueue</code>）
+  与渲染循环（<code>RunRenderQueue</code>）之间做了清晰切分，符合"先 Update 后 Render"的标准游戏帧模型。
+</div>
+
+<h3>2. GE_GameObject + GE_Component —— 实体组件系统</h3>
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">GE_GameObject <span class="en">实体容器</span></div>
+    <ul>
+      <li>持有 <code>Dictionary&lt;Type, object&gt; componentMap</code> —— <strong>以组件类型为键</strong>存储组件</li>
+      <li>静态自增 <code>id</code>，可开关 <code>active</code>，携带 <code>name</code></li>
+      <li><code>appendComponent&lt;T&gt;() / getComponent&lt;T&gt;() / deleteComponent&lt;T&gt;()</code> 增查删组件</li>
+      <li>构造函数默认注入 <code>GE_GameObjectProps</code>（Tag/Layer）与 <code>GE_Transform</code></li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="card-title">GE_Component <span class="en">组件基类</span></div>
+    <ul>
+      <li>生命周期回调：<code>Start()</code>（首帧）、<code>Updata()</code>（每帧，注意拼写）、<code>Onenable() / Ondisable() / Ondestory()</code></li>
+      <li><code>firstTimeRun</code> 标记控制 <code>Start</code> 只执行一次</li>
+      <li>内嵌 <code>GameTime</code> 结构体（deltaTime、summedTime）</li>
+      <li>反向引用 <code>gameObject</code> 与 <code>sceneAssets</code>，组件可主动访问宿主</li>
+    </ul>
+  </div>
+</div>
+
+<div class="note warn">
+  ⚠️ 需要留意：<code>GE_GameObjectLoopRun.EveryUpdate()</code> 使用 <strong>反射</strong>
+  （<code>type.GetMethod("Start")</code> / <code>GetMethod("Updata")</code>）来调用组件方法，
+  因此 <code>GE_Component</code> 方法名的"拼写"约定（<code>Start</code>、<code>Updata</code>）是硬编码契约，
+  任何重命名都会静默破坏回调驱动，且反射每次调用有性能开销 —— 后续可优化为接口/委托缓存。
+</div>
+
+<h3>3. GE_Scene / GE_SceneAssets —— 场景数据中枢</h3>
+<table>
+  <tr><th>类</th><th>职责</th></tr>
+  <tr>
+    <td><code>GE_Scene</code></td>
+    <td>场景唯一实例：携带自增 <code>id</code>、<code>name</code>，创建时即实例化 <code>GE_SceneAssets</code>（静态 idCount 全局计数）</td>
+  </tr>
+  <tr>
+    <td><code>GE_SceneAssets</code></td>
+    <td>资源容器：<code>List&lt;GE_GameObject&gt; gameObjectList</code>；<code>appendGameObject()</code> 把对象注册进容器并回填 <code>sceneAssets</code> 引用；预留 <code>RendProcess()</code> 虚方法（尚未启用）</td>
+  </tr>
+</table>
+
+<h3>4. 内置组件（BuiltinComponent）</h3>
+<table>
+  <tr><th>组件</th><th>核心功能</th></tr>
+  <tr>
+    <td><code>GE_Transform</code></td>
+    <td>位置/旋转(四元数)/缩放；本地矩阵 = S·R·T；<code>WorldMatrix</code> 通过 <code>Parent</code> 递归合成；<code>Translate / Rotate / LookAt</code>；派生 <code>Forward / Up / Right</code> 向量</td>
+  </tr>
+  <tr>
+    <td><code>GE_Camera</code></td>
+    <td>透视/正交投影；维护 <code>ViewMatrix / ProjectionMatrix / VPMatrix / InverseVPMatrix</code>；<code>Main</code> 静态主相机；<code>WorldToScreen / ScreenToWorld / ScreenPointToRay</code>；<code>GetFrustumPlanes()</code> 视锥体裁剪用；按 <code>depth</code> 排序的相机注册表</td>
+  </tr>
+  <tr>
+    <td><code>GE_MeshFilter</code></td>
+    <td>纯数据：挂载一个 <code>GE_Mesh</code>（模型数据）</td>
+  </tr>
+  <tr>
+    <td><code>GE_MeshRenderer</code></td>
+    <td>纯数据：挂载一个 <code>GE_Material</code>（材质/着色器程序）</td>
+  </tr>
+  <tr>
+    <td><code>GE_GameObjectProps</code></td>
+    <td><code>Tag</code>（标签）与 <code>Layer</code>（图层）属性，提供 <code>IsTag / SetLayer</code> 等</td>
+  </tr>
+</table>
+
+<!-- ================= 三、渲染子系统 ================= -->
+<h2>三、渲染子系统剖析</h2>
+<p>
+  渲染是引擎中实现最完整的部分，采用 <strong>"离屏渲染 → 后处理 Blit → 上屏"</strong> 的三段式流水线，
+  可扩展到多 Pass / 后处理链。
+</p>
+
+<h3>渲染任务（RendTask）</h3>
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">GE_RendTask <span class="en">基础后处理任务</span></div>
+    <ul>
+      <li>输入输出均为 <code>GE_2DRenderTexture</code>（<code>InputRT0 / OutputRT0</code>）</li>
+      <li>默认创建 BlitTexture 全屏三角形材质</li>
+      <li><code>Rend()</code> 调用 <code>GraphicTool.Blit()</code> 完成一次纹理拷贝/滤镜</li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="card-title">GE_MeshRendTask <span class="en">3D 场景渲染任务</span></div>
+    <ul>
+      <li>绑定 <code>OutputRT0</code>（FBO）作为渲染目标</li>
+      <li>读取 <code>GE_Camera.Main</code>，按其 <code>clearFlags</code> 决定清屏策略</li>
+      <li>遍历场景 GameObject：筛选 <code>MeshFilter + MeshRenderer + Transform</code> 三者齐备且 active 的对象</li>
+      <li>计算 <code>MVP = Model × View × Projection</code>，上传 uniform 后逐个 <code>DrawElements</code></li>
+      <li>每帧即时生成 VAO/VBO/EBO 并绘制后删除（即时模式）</li>
+    </ul>
+  </div>
+</div>
+
+<h3>资源与工具类</h3>
+<table>
+  <tr><th>类</th><th>说明</th></tr>
+  <tr><td><code>GE_2DRenderTexture</code></td><td>FBO + 颜色纹理 + 可选的深度 RBO 包装；<code>Create()/Destroy()</code> 管理 GL 资源；也支持从 <code>ImageResult</code>(StbImage) 构造</td></tr>
+  <tr><td><code>GraphicTool</code></td><td>静态工具：<code>Blit(材质, 源RT, 目标RT)</code> 纹理拷贝、<code>RenderToScreen()</code> 全屏上屏、<code>ClearAllBinding()</code> 解绑</td></tr>
+  <tr><td><code>GE_Mesh</code></td><td>数据集合：vertices / frags(三角面) / normals / tangents / uv0-3 / colors</td></tr>
+  <tr><td><code>GE_BuiltinMesh</code></td><td>程序化生成内置网格：六面体 <code>CubeMesh</code>、经纬度生成的 <code>SphereMesh</code></td></tr>
+  <tr><td><code>GE_Material</code></td><td>按类型分组的属性字典（float/int/vector/matrix/数组/纹理），<code>DeliverPropertyToShader()</code> 统一下发到 shader uniform</td></tr>
+  <tr><td><code>GE_Shader</code></td><td>shader 编译/链接封装；uniform setter；<code>QiuckSetVertexAttribPointer</code> 快速设置顶点属性布局</td></tr>
+</table>
+
+<h3>数据流向图</h3>
+<div class="mermaid-like">
+<pre><code>Mesh数据              Camera            Material/Shader
+   │                   │                    │
+   ▼                   ▼                    ▼
+GE_MeshRendTask.Rend()  ──►  绑定 OutputRT0(FBO)
+   ├─ 清屏(clearFlags)
+   ├─ 开深度测试
+   ├─ 取 Main 相机的 View × Projection
+   ├─ 遍历每个 GameObject
+   │    └─ MVP = WorldMatrix × VP   ──►  Shader.Use() + 材质属性下发 ──► DrawElements
+   ▼
+OutputRT0（离屏颜色缓冲）
+   ▼
+GraphicTool.RenderToScreen(BlitTexture材质)  ──►  默认帧缓冲(屏幕)
+   ▼
+SwapBuffers() 呈现
+</code></pre>
+</div>
+
+<!-- ================= 四、运行流程 ================= -->
+<h2>四、运行流程（启动 → 每帧 → 退出）</h2>
+
+<h3>启动序列</h3>
+<div class="flow">
+  <div class="flow-step"><span class="no">1</span><div class="t">Program.Main</div><div class="d">创建 GE_GameProgramProfile 配置窗口参数</div></div>
+  <div class="flow-step"><span class="no">2</span><div class="t">new GameProgram</div><div class="d">构造中创建 Scene + LoopRunner</div></div>
+  <div class="flow-step"><span class="no">3</span><div class="t">game.Run()</div><div class="d">OpenTK 启动 GL 窗口主循环</div></div>
+  <div class="flow-step"><span class="no">4</span><div class="t">OnLoad</div><div class="d">InitializeGame() 搭场景 / PrepareRenderQueue() 建渲染任务</div></div>
+  <div class="flow-step"><span class="no">5</span><div class="t">进入帧循环</div><div class="d">Update ⇄ Render 交替执行直到 ESC</div></div>
+</div>
+
+<p>入口代码（简化）：</p>
+<pre><code>GE_GameProgramProfile profile = new GE_GameProgramProfile();
+using (GE_SimpleMeshRendPrograme game = new GE_SimpleMeshRendPrograme(profile))
+{
+    game.Run();
+}</code></pre>
+
+<h3>每一帧的执行流程</h3>
+<div class="card">
+  <div class="card-title">逻辑帧 OnUpdateFrame</div>
+  <ol>
+    <li><code>GameTime.deltaTime</code> ← <code>args.Time</code>（当前帧耗时）</li>
+    <li><code>GameTime.summedTime</code> 累加</li>
+    <li><code>RunComponentQueue(GameTime)</code> → <code>GE_GameObjectLoopRun.EveryUpdate()</code></li>
+    <li>遍历 <code>gameObjectList</code>，跳过 <code>active == false</code> 的对象</li>
+    <li>对每个组件的循环：首次运行（<code>firstTimeRun</code>）反射调用 <code>Start()</code>，随后每帧反射调用 <code>Updata(gameTime)</code></li>
+    <li>检测 ESC 键 → 关闭窗口</li>
+  </ol>
+</div>
+<div class="card">
+  <div class="card-title">渲染帧 OnRenderFrame</div>
+  <ol>
+    <li><code>RunRenderQueue()</code>（由子类实现，典型为：）</li>
+    <li style="list-style:none">① <code>RendTask.Rend()</code> —— 场景绘制进离屏 FBO</li>
+    <li style="list-style:none">② <code>GraphicTool.RenderToScreen()</code> —— 全屏三角形把 RT 贴到屏幕</li>
+    <li><code>SwapBuffers()</code> —— 交换双缓冲呈现画面</li>
+  </ol>
+</div>
+
+<h3>时序图（Sequence）</h3>
+<div class="mermaid-like">
+<pre><code>Main ──► game.Run() ──► [OpenTK GameWindow 主循环]
+                          │
+                          ├► OnLoad()
+                          │    ├─ InitializeGame()：new GameObject(Camera) + 挂组件 + 加入 Scene
+                          │    └─ PrepareRenderQueue()：new GE_MeshRendTask + shader + material
+                          │
+                          ├► OnUpdateFrame │► GameTime 更新
+                          │                 └─ LoopRun.EveryUpdate()
+                          │                       └─ for(GO) for(component)
+                          │                              ├─ firstTimeRun ? Start()
+                          │                              └─ Updata(gameTime)
+                          ├► OnRenderFrame ──► RunRenderQueue()
+                          │       ├─ MeshRendTask.Rend()（离屏到 OutputRT0）
+                          │       ├─ RenderToScreen()（上屏）
+                          │       └─ SwapBuffers()
+                          └► ESC → Close() → OnUnload()</code></pre>
+</div>
+
+<!-- ================= 五、示例程序 ================= -->
+<h2>五、示例程序走读（当前启用的 GE_SimpleMeshRendPrograme）</h2>
+<table>
+  <tr><th>阶段</th><th>做了什么</th></tr>
+  <tr>
+    <td><code>InitializeGame()</code></td>
+    <td>创建 <strong>Camera</strong>（标记 isMainCamera、位置 (0,0,3)、LookAt 原点）；创建 <strong>TestCube</strong>，挂 MeshRenderer + MeshFilter，指定内置 <code>SphereMesh</code>，材质用 Lambert 光照 shader；两者 <code>appendGameObject</code> 进场景</td>
+  </tr>
+  <tr>
+    <td><code>PrepareRenderQueue()</code></td>
+    <td>构造 <code>GE_MeshRendTask</code>（绑定 SceneAssets 作为渲染数据源）；创建 BlitTexture 上屏材质</td>
+  </tr>
+  <tr>
+    <td><code>RunRenderQueue()</code></td>
+    <td><code>RendTask.Rend()</code>（球体带 Lambert 光照渲染到离屏 RT）→ <code>RenderToScreen()</code> 交给默认帧缓冲 → <code>SwapBuffers()</code></td>
+  </tr>
+</table>
+
+<p>
+  另外 <code>GE_ImageViewPrograme</code> 演示了"图像 → RT → Blit → 上屏"的纯 2D 后处理路线，
+  <code>GE_LoopOutputText</code> 演示了自定义组件的帧回调（每帧打印累计时间）。
+</p>
+
+<!-- ================= 六、目录结构 ================= -->
+<h2>六、代码目录结构</h2>
+<pre><code>GomEngin_CSharp/
+├── GomEngin_CSharp.csproj            # 引用 OpenTK / StbImageSharp
+├── Program/                          # 入口与示例（游戏层）
+│   ├── Program.cs                    # Main：创建程序并 Run
+│   ├── GE_SimpleMeshRendPrograme.cs  # ⭐ 当前演示：3D 网格渲染
+│   ├── GE_ImageViewPrograme.cs       # 图像后处理演示
+│   └── GE_LoopOutputText.cs          # 示例组件：每帧打印
+└── Libs/GomEngine/                   # 引擎核心库
+    ├── Engine/
+    │   ├── GE_GameProgram.cs         # 窗口 + 主循环 + 生命周期
+    │   ├── GE_GameObject.cs          # 实体容器
+    │   ├── GE_Component.cs           # 组件基类 + GameTime
+    │   ├── GE_GameObjectLoopRun.cs   # 每帧遍历更新组件
+    │   ├── GE_Scene.cs / GE_SceneAssets.cs
+    │   ├── GE_RendTask.cs / GE_MeshRendTask.cs / GE_RenderTexture.cs
+    │   ├── GE_Mesh.cs / GE_Material.cs / GE_Shader.cs
+    ├── BuiltinComponent/
+    │   ├── GE_Transform.cs / GE_Camera.cs
+    │   ├── GE_MeshFilter.cs / GE_MeshRenderer.cs / GE_GameObjectProps.cs
+    └── TestFomEngine.cs              # 简易组件系统自检
+Assets/Shader/                         # GLSL 着色器
+├── LightModel/Diffuse/Lambert.{vert,frag}   # 漫反射光照
+└── BlitTexture/BlitTexture.{vert,frag}      # 全屏纹理 blit
+Assets/a.png                           # 测试贴图
+</code></pre>
+
+<!-- ================= 七、设计评价与展望 ================= -->
+<h2>七、设计评价与可改进方向</h2>
+<div class="grid2">
+  <div class="card">
+    <div class="card-title" style="color:var(--accent2)">✅ 优秀的设计点</div>
+    <ul>
+      <li><strong>清晰的组件驱动架构</strong>：GameObject/Component/Scene 三件套，扩展游戏逻辑只需派生子类</li>
+      <li><strong>渲染与逻辑分离</strong>：更新循环和渲染循环独立、离屏 RT 三级流水线，天然支持后处理链</li>
+      <li><strong>数据与渲染解耦</strong>：MeshFilter(Mesh) + MeshRenderer(Material) 分而治之</li>
+      <li><strong>Unity 语义对齐</strong>：Transform/Camera/GameTime/deltaTime 等概念熟悉度高，易上手</li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="card-title" style="color:var(--accent3)">🔧 可改进方向</div>
+    <ul>
+      <li><strong>反射调用 → 虚方法直调</strong>：性能与鲁棒性（方法名拼写契约脆弱）</li>
+      <li><strong>每帧创建/销毁 VAO</strong>：应缓存到 Mesh，避免 OpenGL 对象抖动</li>
+      <li><strong>碰撞/物理/资源系统缺失</strong>：仍需引入或自研</li>
+      <li><strong>DrawCall 合并 / 实例化</strong>：当前逐对象绘制，无法批处理</li>
+      <li><strong>无场景序列化/编辑器</strong>：当前场景纯代码构建</li>
+      <li>组件生命周期回调 <code>Onenable/Ondisable/Ondestory</code> 尚无常驻触发链（仅在显式调用或析构时触发）</li>
+    </ul>
+  </div>
+</div>
+
+<div class="note">
+  📌 <strong>一句话总结</strong>：GomEngine 是一个"麻雀虽小、五脏俱全"的 Unity 风格自研引擎 ——
+  通过 <em>GE_GameProgram（宿主）→ GE_Scene（数据）→ GE_GameObject/GE_Component（实体组件）→ GE_MeshRendTask（渲染管线）</em>
+  的四级结构，配上 OpenGL 离屏渲染流水线，跑通了"场景构建 → 组件逻辑 → 光照渲染 → 后处理上屏"的完整游戏帧闭环。
+</div>
+
+<footer>
+  GomEngine 架构文档 · 基于对仓库 <code>C:\Users\zhuro\RiderProjects\GomEngin_CSharp</code> 的静态分析生成 · 2026-12-08
+</footer>
+
+</div>
+</body>
+</html>
