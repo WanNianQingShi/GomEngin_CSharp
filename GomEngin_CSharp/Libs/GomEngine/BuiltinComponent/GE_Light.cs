@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using OpenTK.Mathematics;
 
@@ -87,32 +87,62 @@ namespace GomEngin_CSharp.Libs.GomEngine.BuiltinComponent
     /// <remarks>
     /// /Common/Lighting.glsl 由 GE_GameProgram.PrepareShaderIncludeFiles() 注册为命名字符串 "/Common/Lighting.glsl"，
     /// 由 GE_Shader 通过 glCompileShaderIncludeARB 解析 #include，因此本组件只需保证 uniform 名称与类型严格一致。
-    /// 命名字符串与 OpenGL 上下文绑定，上下文重建后由引擎重新注册，本组件无需感知。
-    /// 当前渲染管线仅实现单个方向光的常量 uniform，Point / Spot / Area 的属性已完整落地，
-    /// 待 Lighting.glsl 增加逐光源数组后可直接接入。
+    /// 场景中所有启用的光源被压缩进固定长度的数组 uniform（上限 MaxLightCount = 9，与 GLSL 中的 MAX_LIGHTS 一致），
+    /// 由 GE_GlobalShaderProperty 在每次绘制时统一下发，着色器通过 uLightNumber 得知有效光源数量。
     /// </remarks>
     public class GE_Light : GE_Component
     {
         #region Shader Contract
 
         /// <summary>
-        /// 光源方向 uniform（着色点指向光源，世界空间）。必须与 /Common/Lighting.glsl 一致。
-        /// Light direction uniform (surface-to-light, world space). Must match /Common/Lighting.glsl.
+        /// 单帧最多上传的光源数量，必须与 /Common/Lighting.glsl 中的 MAX_LIGHTS 一致。
+        /// Max lights uploaded per frame, must match MAX_LIGHTS in /Common/Lighting.glsl.
+        /// </summary>
+        public const int MaxLightCount = 9;
+
+        /// <summary>
+        /// 光源数量 uniform（int）。Light count uniform (int).
+        /// </summary>
+        public const string UniformLightNumber = "uLightNumber";
+
+        /// <summary>
+        /// 光源类型数组 uniform（int，取值与 LightType 枚举顺序一致：0/1/2/3）。
+        /// Light type array uniform (int, matches LightType order: 0/1/2/3).
+        /// </summary>
+        public const string UniformLightType = "uLightType";
+
+        /// <summary>
+        /// 光源方向数组 uniform（vec3，世界空间，着色点指向光源）。
+        /// Light direction array uniform (vec3, world space, surface-to-light).
         /// </summary>
         public const string UniformLightDirWS = "uLightDirWS";
 
         /// <summary>
-        /// 光源颜色 uniform。Light color uniform.
+        /// 光源颜色数组 uniform（vec4：xyz = 颜色，w = 强度）。
+        /// Light color array uniform (vec4: xyz = color, w = intensity).
         /// </summary>
         public const string UniformLightColor = "uLightColor";
 
         /// <summary>
-        /// 光源强度 uniform。Light intensity uniform.
+        /// 光照范围数组 uniform（float）。Light range array uniform (float).
         /// </summary>
-        public const string UniformLightIntensity = "uLightIntensity";
+        public const string UniformRange = "uRange";
 
         /// <summary>
-        /// 环境光颜色 uniform（非本组件属性，提供快捷设置入口）。Ambient color uniform (not owned by this component, convenience setter).
+        /// 聚光灯锥体底部的全角度数组 uniform（float，度）。
+        /// Spot cone full angle array uniform (float, degrees).
+        /// </summary>
+        public const string UniformSpotAngle = "uSpotAngle";
+
+        /// <summary>
+        /// 聚光灯内锥与外锥的比例数组 uniform（float，0~1）。
+        /// Spot inner/outer cone ratio array uniform (float, 0~1).
+        /// </summary>
+        public const string UniformSpotInnerRatio = "uSpotInnerRatio";
+
+        /// <summary>
+        /// 环境光颜色 uniform（定义在 /Common/Lighting.glsl 中，不属于单个光源）。
+        /// Ambient color uniform (declared in /Common/Lighting.glsl, not owned by a single light).
         /// </summary>
         public const string UniformAmbientColor = "uAmbientColor";
 
@@ -126,19 +156,27 @@ namespace GomEngin_CSharp.Libs.GomEngine.BuiltinComponent
 
         #region Static
 
-        /// <summary>
-        /// 当前生效的主光源（其参数被下发到全局 uniform）。
-        /// The currently active main light (its parameters are pushed to global uniforms).
-        /// </summary>
-        public static GE_Light Main { get; private set; }
-
         private static readonly List<GE_Light> _allLights = new List<GE_Light>();
 
         /// <summary>
-        /// 场景中所有已启动的光源。
-        /// All started lights in the scene.
+        /// 场景中所有已启动的光源（按启动顺序）。
+        /// All started lights in the scene (in startup order).
         /// </summary>
         public static IReadOnlyList<GE_Light> AllLights => _allLights.AsReadOnly();
+
+        /// <summary>
+        /// 最近一次上传的有效光源数量（不会超过 MaxLightCount）。
+        /// Number of valid lights uploaded last time (never exceeds MaxLightCount).
+        /// </summary>
+        public static int LightNumber { get; private set; }
+
+        // 复用缓冲区避免每帧分配；GE_GlobalShaderProperty 保存的是引用，修改后在下次绘制时生效
+        private static readonly int[] _lightTypeBuffer = new int[MaxLightCount];
+        private static readonly Vector3[] _lightDirBuffer = new Vector3[MaxLightCount];
+        private static readonly Vector4[] _lightColorBuffer = new Vector4[MaxLightCount];
+        private static readonly float[] _rangeBuffer = new float[MaxLightCount];
+        private static readonly float[] _spotAngleBuffer = new float[MaxLightCount];
+        private static readonly float[] _spotInnerRatioBuffer = new float[MaxLightCount];
 
         #endregion
 
@@ -155,12 +193,6 @@ namespace GomEngin_CSharp.Libs.GomEngine.BuiltinComponent
         /// Whether this light is enabled.
         /// </summary>
         public bool enabled = true;
-
-        /// <summary>
-        /// 是否为主光源（仅主光源会向全局 uniform 下发数据）。
-        /// Whether this is the main light (only the main light pushes data to global uniforms).
-        /// </summary>
-        public bool isMainLight = true;
 
         /// <summary>
         /// 光照范围（仅 Point / Spot / Area 生效）。
@@ -291,46 +323,27 @@ namespace GomEngin_CSharp.Libs.GomEngine.BuiltinComponent
         {
             base.Start();
 
-            // 首个启用 isMainLight 的光源占据主光源位置，与 GE_Camera.Main 的语义保持一致
-            if (isMainLight && Main == null)
-            {
-                Main = this;
-            }
-
             if (!_allLights.Contains(this))
             {
                 _allLights.Add(this);
             }
 
-            if (enabled && Main == this)
-            {
-                ApplyToGlobalShader();
-            }
+            // 首帧渲染前也保证数组 uniform 已就绪
+            UploadAllLights();
         }
 
         public override void Updata(GameTime gameTime)
         {
             base.Updata(gameTime);
 
-            if (!enabled)
-            {
-                return;
-            }
-
-            if (Main == this)
-            {
-                ApplyToGlobalShader();
-            }
+            // 数组 uniform 必须整批上传，所以每个光源都触发一次；每帧最多 9 个光源，开销可忽略
+            SyncGlobalUniforms();
         }
 
         public override void Ondestory()
         {
             _allLights.Remove(this);
-
-            if (Main == this)
-            {
-                Main = null;
-            }
+            UploadAllLights();
 
             base.Ondestory();
         }
@@ -340,20 +353,53 @@ namespace GomEngin_CSharp.Libs.GomEngine.BuiltinComponent
         #region Uniform Delivery
 
         /// <summary>
-        /// 将本光源参数写入全局着色器属性，由 GE_Material 在绘制时统一下发。
-        /// Push this light's parameters into global shader properties, delivered by GE_Material during drawing.
+        /// 将当前光源列表整批写入全局数组 uniform，由 GE_Material 在绘制时统一下发。
+        /// Push the whole light list into global array uniforms, delivered by GE_Material during drawing.
         /// </summary>
-        public void ApplyToGlobalShader()
+        public static void SyncGlobalUniforms()
         {
-            GE_GlobalShaderProperty.SetGlobalVector3(UniformLightColor, color);
-            GE_GlobalShaderProperty.SetGlobalFloat(UniformLightIntensity, intensity);
+            UploadAllLights();
+        }
 
-            // 当前 Lighting.glsl 只提供方向光的常量方向；Point / Spot / Area 需要逐片元方向，
-            // 在扩展出逐光源数组之前不下发，以免覆盖 shader 默认值。
-            if (type == LightType.Directional)
+        /// <summary>
+        /// 立即收集并上传全部光源；超出 MaxLightCount 的光源会被忽略。
+        /// Collect and upload all lights immediately; lights beyond MaxLightCount are ignored.
+        /// </summary>
+        public static void UploadAllLights()
+        {
+            int count = 0;
+
+            for (int i = 0; i < _allLights.Count && count < MaxLightCount; i++)
             {
-                GE_GlobalShaderProperty.SetGlobalVector3(UniformLightDirWS, GetLightDirectionWS());
+                GE_Light light = _allLights[i];
+                if (light == null || !light.enabled)
+                {
+                    continue;
+                }
+
+                if (light.gameObject != null && !light.gameObject.active)
+                {
+                    continue;
+                }
+
+                _lightTypeBuffer[count] = (int)light.type;
+                _lightDirBuffer[count] = light.GetLightDirectionWS();
+                _lightColorBuffer[count] = new Vector4(light.color.X, light.color.Y, light.color.Z, light.intensity);
+                _rangeBuffer[count] = light.range;
+                _spotAngleBuffer[count] = light.spotAngle;
+                _spotInnerRatioBuffer[count] = light.spotInnerRatio;
+                count++;
             }
+
+            LightNumber = count;
+
+            GE_GlobalShaderProperty.SetGlobalInt(UniformLightNumber, count);
+            GE_GlobalShaderProperty.SetGlobalIntArray(UniformLightType, _lightTypeBuffer);
+            GE_GlobalShaderProperty.SetGlobalVector3Array(UniformLightDirWS, _lightDirBuffer);
+            GE_GlobalShaderProperty.SetGlobalVector4Array(UniformLightColor, _lightColorBuffer);
+            GE_GlobalShaderProperty.SetGlobalFloatArray(UniformRange, _rangeBuffer);
+            GE_GlobalShaderProperty.SetGlobalFloatArray(UniformSpotAngle, _spotAngleBuffer);
+            GE_GlobalShaderProperty.SetGlobalFloatArray(UniformSpotInnerRatio, _spotInnerRatioBuffer);
         }
 
         /// <summary>
@@ -365,23 +411,15 @@ namespace GomEngin_CSharp.Libs.GomEngine.BuiltinComponent
             GE_GlobalShaderProperty.SetGlobalVector3(UniformAmbientColor, ambientColor);
         }
 
-        /// <summary>
-        /// 手动指定主光源并立即同步 uniform。
-        /// Manually select the main light and sync uniforms immediately.
-        /// </summary>
-        public static void SetMainLight(GE_Light light)
-        {
-            Main = light;
-            light?.ApplyToGlobalShader();
-        }
-
         #endregion
 
         #region Queries
 
         /// <summary>
         /// 获取世界空间光照方向（着色点指向光源，即 Transform.Forward 的反向）。
+        /// Point / Spot / Area 暂未提供逐光源世界位置，同样用该方向作为光轴近似。
         /// Get the world-space light direction (surface-to-light, i.e. the opposite of Transform.Forward).
+        /// Point / Spot / Area have no per-light world position yet, so this direction doubles as their light axis.
         /// </summary>
         public Vector3 GetLightDirectionWS()
         {

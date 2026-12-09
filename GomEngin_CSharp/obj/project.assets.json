@@ -186,13 +186,22 @@
           }
         }
       },
-      "StbImageSharp/2.30.15": {
+      "StbImageSharp/2.30.16": {
         "type": "package",
         "compile": {
-          "lib/netstandard2.0/StbImageSharp.dll": {}
+          "lib/net8.0/StbImageSharp.dll": {}
         },
         "runtime": {
-          "lib/netstandard2.0/StbImageSharp.dll": {}
+          "lib/net8.0/StbImageSharp.dll": {}
+        }
+      },
+      "StbTrueTypeSharp/1.26.13": {
+        "type": "package",
+        "compile": {
+          "lib/net8.0/StbTrueTypeSharp.dll": {}
+        },
+        "runtime": {
+          "lib/net8.0/StbTrueTypeSharp.dll": {}
         }
       }
     }
@@ -381,24 +390,40 @@
         "opentk.windowing.graphicslibraryframework.nuspec"
       ]
     },
-    "StbImageSharp/2.30.15": {
-      "sha512": "7QqbupVhz2kcFUPTgMw4iHR9rYDHGundzzee19Mwmd1typ2Lnv8EVJcLJxlkeBM2+4ex0NwsMtdbGSJctp1XCQ==",
+    "StbImageSharp/2.30.16": {
+      "sha512": "qg1i+NHihXVKLKYacGKrauhSQIGL31eBWcTC4Vc7jnGmBFj87LkRuCdXB5aDZisWMRnB6x2mcfwYXQxMWEG/lw==",
       "type": "package",
-      "path": "stbimagesharp/2.30.15",
+      "path": "stbimagesharp/2.30.16",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
         "lib/net471/StbImageSharp.dll",
+        "lib/net8.0/StbImageSharp.dll",
         "lib/netstandard2.0/StbImageSharp.dll",
-        "stbimagesharp.2.30.15.nupkg.sha512",
+        "stbimagesharp.2.30.16.nupkg.sha512",
         "stbimagesharp.nuspec"
+      ]
+    },
+    "StbTrueTypeSharp/1.26.13": {
+      "sha512": "vfl9hIROP2CeDSqPTVxfXrH/ZaFN6o6h0EsoG9aSzErrXUTwp8bZ4NpycVMSKtdmPGBI4eyvTIg1yzGs1jthMw==",
+      "type": "package",
+      "path": "stbtruetypesharp/1.26.13",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "lib/net471/StbTrueTypeSharp.dll",
+        "lib/net8.0/StbTrueTypeSharp.dll",
+        "lib/netstandard2.0/StbTrueTypeSharp.dll",
+        "stbtruetypesharp.1.26.13.nupkg.sha512",
+        "stbtruetypesharp.nuspec"
       ]
     }
   },
   "projectFileDependencyGroups": {
     "net10.0": [
       "OpenTK >= 4.9.4",
-      "StbImageSharp >= 2.30.15"
+      "StbImageSharp >= 2.30.16",
+      "StbTrueTypeSharp >= 1.26.13"
     ]
   },
   "packageFolders": {
@@ -454,7 +479,11 @@
           },
           "StbImageSharp": {
             "target": "Package",
-            "version": "[2.30.15, )"
+            "version": "[2.30.16, )"
+          },
+          "StbTrueTypeSharp": {
+            "target": "Package",
+            "version": "[1.26.13, )"
           }
         },
         "imports": [

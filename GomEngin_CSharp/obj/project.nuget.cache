@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "Xm6Zau5UHKM=",
+  "dgSpecHash": "+loY418qFNI=",
   "success": true,
   "projectFilePath": "C:\\Users\\zhuro\\RiderProjects\\GomEngin_CSharp\\GomEngin_CSharp\\GomEngin_CSharp.csproj",
   "expectedPackageFiles": [
@@ -15,7 +15,8 @@
     "C:\\Users\\zhuro\\.nuget\\packages\\opentk.windowing.common\\4.9.4\\opentk.windowing.common.4.9.4.nupkg.sha512",
     "C:\\Users\\zhuro\\.nuget\\packages\\opentk.windowing.desktop\\4.9.4\\opentk.windowing.desktop.4.9.4.nupkg.sha512",
     "C:\\Users\\zhuro\\.nuget\\packages\\opentk.windowing.graphicslibraryframework\\4.9.4\\opentk.windowing.graphicslibraryframework.4.9.4.nupkg.sha512",
-    "C:\\Users\\zhuro\\.nuget\\packages\\stbimagesharp\\2.30.15\\stbimagesharp.2.30.15.nupkg.sha512",
+    "C:\\Users\\zhuro\\.nuget\\packages\\stbimagesharp\\2.30.16\\stbimagesharp.2.30.16.nupkg.sha512",
+    "C:\\Users\\zhuro\\.nuget\\packages\\stbtruetypesharp\\1.26.13\\stbtruetypesharp.1.26.13.nupkg.sha512",
     "C:\\Users\\zhuro\\.nuget\\packages\\microsoft.netcore.app.ref\\10.0.15\\microsoft.netcore.app.ref.10.0.15.nupkg.sha512",
     "C:\\Users\\zhuro\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\10.0.15\\microsoft.windowsdesktop.app.ref.10.0.15.nupkg.sha512",
     "C:\\Users\\zhuro\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\10.0.15\\microsoft.aspnetcore.app.ref.10.0.15.nupkg.sha512",

@@ -1,4 +1,4 @@
-﻿using OpenTK.Mathematics;
+using OpenTK.Mathematics;
 
 namespace GomEngin_CSharp.Libs.GomEngine;
 
@@ -37,6 +37,21 @@ public class GE_GlobalShaderProperty
         SharedProperty.Vector4Properties[name]=value;
     }
 
+    public static void SetGlobalVector2Array(string name, Vector2[] value)
+    {
+        SharedProperty.Vector2ArrayProperties[name]=value;
+    }
+
+    public static void SetGlobalVector3Array(string name, Vector3[] value)
+    {
+        SharedProperty.Vector3ArrayProperties[name]=value;
+    }
+
+    public static void SetGlobalVector4Array(string name, Vector4[] value)
+    {
+        SharedProperty.Vector4ArrayProperties[name]=value;
+    }
+
     public static void SetGlobalMatrix3(string name, Matrix3 value)
     {
         SharedProperty.Matrix3Properties[name]=value;
@@ -62,8 +77,18 @@ public class GE_GlobalShaderProperty
         SharedProperty.TextureProperties[name]=value;
     }
 
+    public static void SetGlobalTextureArray(string name, int[] value)
+    {
+        SharedProperty.TextureArrayProperties[name]=value;
+    }
+
     public static void SetGlobalRenderTexture(string name, GE_2DRenderTexture value)
     {
         SharedProperty.RenderTextureProperties[name]=value;
+    }
+
+    public static void SetGlobalRenderTextureArray(string name, GE_2DRenderTexture[] value)
+    {
+        SharedProperty.RenderTextureArrayProperties[name]=value;
     }
 }

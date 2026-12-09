@@ -54,7 +54,11 @@
             },
             "StbImageSharp": {
               "target": "Package",
-              "version": "[2.30.15, )"
+              "version": "[2.30.16, )"
+            },
+            "StbTrueTypeSharp": {
+              "target": "Package",
+              "version": "[1.26.13, )"
             }
           },
           "imports": [

@@ -242,7 +242,12 @@ public class GE_Shader
 
     public void SetFloatArray(string name, float[] values)
     {
-        int location = GetUniformLocationCached(name);
+        if (values == null || values.Length == 0)
+        {
+            return;
+        }
+
+        int location = GetArrayUniformLocation(name);
         if (location == -1)
         {
             return;
@@ -252,12 +257,139 @@ public class GE_Shader
 
     public void SetIntArray(string name, int[] values)
     {
-        int location = GetUniformLocationCached(name);
+        if (values == null || values.Length == 0)
+        {
+            return;
+        }
+
+        int location = GetArrayUniformLocation(name);
         if (location == -1)
         {
             return;
         }
         GL.Uniform1(location, values.Length, values);
+    }
+
+    // 数组 uniform 的位置查询：部分驱动只接受 "name[0]" 形式，先查 "name" 再回退到 "name[0]"
+    private int GetArrayUniformLocation(string name)
+    {
+        if (uniformLocations.TryGetValue(name, out int cached))
+        {
+            return cached;
+        }
+
+        int location = GL.GetUniformLocation(Handle, name);
+        if (location == -1)
+        {
+            location = GL.GetUniformLocation(Handle, name + "[0]");
+        }
+
+        if (location == -1)
+        {
+            if (missingUniforms.Add(name))
+            {
+                Console.WriteLine($"Uniform array '{name}' not found.");
+            }
+            return -1;
+        }
+
+        uniformLocations[name] = location;
+        return location;
+    }
+
+    public void SetVector2Array(string name, Vector2[] values)
+    {
+        if (values == null || values.Length == 0)
+        {
+            return;
+        }
+
+        int location = GetArrayUniformLocation(name);
+        if (location == -1)
+        {
+            return;
+        }
+
+        float[] data = new float[values.Length * 2];
+        for (int i = 0; i < values.Length; i++)
+        {
+            data[i * 2] = values[i].X;
+            data[i * 2 + 1] = values[i].Y;
+        }
+
+        GL.Uniform2(location, values.Length, data);
+    }
+
+    public void SetVector3Array(string name, Vector3[] values)
+    {
+        if (values == null || values.Length == 0)
+        {
+            return;
+        }
+
+        int location = GetArrayUniformLocation(name);
+        if (location == -1)
+        {
+            return;
+        }
+
+        float[] data = new float[values.Length * 3];
+        for (int i = 0; i < values.Length; i++)
+        {
+            data[i * 3] = values[i].X;
+            data[i * 3 + 1] = values[i].Y;
+            data[i * 3 + 2] = values[i].Z;
+        }
+
+        GL.Uniform3(location, values.Length, data);
+    }
+
+    public void SetVector4Array(string name, Vector4[] values)
+    {
+        if (values == null || values.Length == 0)
+        {
+            return;
+        }
+
+        int location = GetArrayUniformLocation(name);
+        if (location == -1)
+        {
+            return;
+        }
+
+        float[] data = new float[values.Length * 4];
+        for (int i = 0; i < values.Length; i++)
+        {
+            data[i * 4] = values[i].X;
+            data[i * 4 + 1] = values[i].Y;
+            data[i * 4 + 2] = values[i].Z;
+            data[i * 4 + 3] = values[i].W;
+        }
+
+        GL.Uniform4(location, values.Length, data);
+    }
+
+    /// <summary>
+    /// 设置 sampler2D 数组（如 uniform sampler2D uTextures[4]），逐个元素写入纹理单元。
+    /// </summary>
+    public void SetTextureArray(string name, int[] textureUnits)
+    {
+        if (textureUnits == null || textureUnits.Length == 0)
+        {
+            return;
+        }
+
+        int location = GetArrayUniformLocation(name);
+        if (location == -1)
+        {
+            return;
+        }
+
+        // 数组元素的 location 连续，元素 i 的 location = location + i
+        for (int i = 0; i < textureUnits.Length; i++)
+        {
+            GL.Uniform1(location + i, textureUnits[i]);
+        }
     }
     
     ~GE_Shader()

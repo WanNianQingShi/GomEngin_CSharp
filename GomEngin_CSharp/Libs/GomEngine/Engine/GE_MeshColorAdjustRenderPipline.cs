@@ -26,7 +26,6 @@ public class GE_MeshColorAdjustRenderPipline : GE_CameraRenderPipline
 
         ColorAdjustTask = new GE_ColorAdjustmentRendTask(Width, Height)
         {
-            PostExposure = 2,
             Enable = false,
         };
 

@@ -10,12 +10,8 @@ uniform vec3 uBaseColor=vec3(1.0);
 void main()
 {
     vec3 normalWS = normalize(vNormalWS);
-    vec3 lightDirWS = normalize(uLightDirWS);
-    
-    float diff = max(dot(normalWS, lightDirWS), 0.0);
-    vec3 diffuse = diff * uLightColor * uDiffuseColor * uLightIntensity;
-    vec3 ambient = uAmbientColor;
-    
-    vec3 finalColor = ambient + diffuse;
-    FragColor = vec4(finalColor, 1.0);
+    vec3 albedo = uBaseColor;
+
+    // Multi-light accumulation: ambient + sum of per-light diffuse contributions
+    FragColor = vec4(ComputeLighting(vPositionWS, normalWS, albedo), 1.0);
 }

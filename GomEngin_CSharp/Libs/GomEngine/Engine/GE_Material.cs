@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using OpenTK.Mathematics;
 using OpenTK.Graphics.OpenGL4;
 
@@ -18,6 +18,11 @@ public class GE_Material
         public Dictionary<string, Vector3> Vector3Properties = new Dictionary<string, Vector3>();
         public Dictionary<string, Vector4> Vector4Properties = new Dictionary<string, Vector4>();
 
+        // Vector arrays (matches GE_Shader.SetVector*Array)
+        public Dictionary<string, Vector2[]> Vector2ArrayProperties = new Dictionary<string, Vector2[]>();
+        public Dictionary<string, Vector3[]> Vector3ArrayProperties = new Dictionary<string, Vector3[]>();
+        public Dictionary<string, Vector4[]> Vector4ArrayProperties = new Dictionary<string, Vector4[]>();
+
         // Matrix types (matches GE_Shader.SetMatrix*)
         public Dictionary<string, Matrix3> Matrix3Properties = new Dictionary<string, Matrix3>();
         public Dictionary<string, Matrix4> Matrix4Properties = new Dictionary<string, Matrix4>();
@@ -30,6 +35,9 @@ public class GE_Material
         public Dictionary<string, int> TextureProperties = new Dictionary<string, int>();
         // Render textures (helper wrapper type defined in the engine)
         public Dictionary<string, GE_2DRenderTexture> RenderTextureProperties = new Dictionary<string, GE_2DRenderTexture>();
+        // Texture id arrays / render texture arrays (shader sampler2D arrays)
+        public Dictionary<string, int[]> TextureArrayProperties = new Dictionary<string, int[]>();
+        public Dictionary<string, GE_2DRenderTexture[]> RenderTextureArrayProperties = new Dictionary<string, GE_2DRenderTexture[]>();
     }
 
     public string Name = "New Material";
@@ -77,6 +85,22 @@ public class GE_Material
             Shader.SetVector4(kv.Key, kv.Value);
         }
 
+        // Vector arrays
+        foreach (var kv in property.Vector2ArrayProperties)
+        {
+            Shader.SetVector2Array(kv.Key, kv.Value);
+        }
+
+        foreach (var kv in property.Vector3ArrayProperties)
+        {
+            Shader.SetVector3Array(kv.Key, kv.Value);
+        }
+
+        foreach (var kv in property.Vector4ArrayProperties)
+        {
+            Shader.SetVector4Array(kv.Key, kv.Value);
+        }
+
         // Matrices
         foreach (var kv in property.Matrix3Properties)
         {
@@ -114,6 +138,26 @@ public class GE_Material
             }
         }
 
+        foreach (var kv in property.TextureArrayProperties)
+        {
+            var texIds = kv.Value;
+            if (texIds == null || texIds.Length == 0)
+            {
+                continue;
+            }
+
+            int[] units = new int[texIds.Length];
+            for (int i = 0; i < texIds.Length; i++)
+            {
+                units[i] = unit;
+                GL.ActiveTexture(TextureUnit.Texture0 + unit);
+                GL.BindTexture(TextureTarget.Texture2D, texIds[i]);
+                unit++;
+            }
+
+            Shader.SetTextureArray(kv.Key, units);
+        }
+
         foreach (var kv in property.RenderTextureProperties)
         {
             var rt = kv.Value;
@@ -125,6 +169,27 @@ public class GE_Material
                 Shader.SetInt(kv.Key, unit);
                 unit++;
             }
+        }
+
+        foreach (var kv in property.RenderTextureArrayProperties)
+        {
+            var rts = kv.Value;
+            if (rts == null || rts.Length == 0)
+            {
+                continue;
+            }
+
+            int[] units = new int[rts.Length];
+            for (int i = 0; i < rts.Length; i++)
+            {
+                units[i] = unit;
+                var rt = rts[i];
+                GL.ActiveTexture(TextureUnit.Texture0 + unit);
+                GL.BindTexture(TextureTarget.Texture2D, rt != null ? rt.GLTextureID : 0);
+                unit++;
+            }
+
+            Shader.SetTextureArray(kv.Key, units);
         }
 
         GL.ActiveTexture(TextureUnit.Texture0);
