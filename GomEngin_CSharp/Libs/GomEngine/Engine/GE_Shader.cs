@@ -9,13 +9,28 @@ public class GE_Shader
     public string VertexPath { get; private set;}
     public string FragmentPath { get; private set;}
     
+    private string AutoInsertShaderTextHeader="#version 330 core\n" +
+                                              "#extension GL_ARB_shading_language_include : require\n"
+                                              ;
+    
     public GE_Shader(string vertexPath, string fragmentPath)
     {
         VertexPath = vertexPath;
         FragmentPath = fragmentPath;
-        
-        string VertexShaderSource = File.ReadAllText(vertexPath);
-        string FragmentShaderSource = File.ReadAllText(fragmentPath);
+        GenerateShader();
+    }
+    
+    public GE_Shader(string shaderPathHead)
+    {
+        VertexPath = shaderPathHead + ".vert";
+        FragmentPath = shaderPathHead + ".frag";
+        GenerateShader();
+    }
+
+    private void GenerateShader()
+    {
+        string VertexShaderSource = AutoInsertShaderTextHeader + File.ReadAllText(VertexPath);
+        string FragmentShaderSource = AutoInsertShaderTextHeader + File.ReadAllText(FragmentPath);
         
         int VertexShader=GL.CreateShader(ShaderType.VertexShader);
         GL.ShaderSource(VertexShader, VertexShaderSource);
@@ -25,7 +40,7 @@ public class GE_Shader
 
         int success;
         
-        GL.CompileShader(VertexShader);
+        CompileShaderInclude(VertexShader);
         GL.GetShader(VertexShader, ShaderParameter.CompileStatus, out success);
         if (success == 0)
         {
@@ -33,7 +48,7 @@ public class GE_Shader
             Console.WriteLine(infoLog);
         }
         
-        GL.CompileShader(FragmentShader);
+        CompileShaderInclude(FragmentShader);
         GL.GetShader(FragmentShader, ShaderParameter.CompileStatus, out success);
         if (success == 0)
         {
@@ -64,6 +79,24 @@ public class GE_Shader
     public void Use()
     {
         GL.UseProgram(Handle);
+    }
+
+
+    private static readonly string[] ShaderIncludeSearchPaths = { "/" };
+    private static readonly int[] ShaderIncludePathLengths = { -1 };
+
+    // 优先使用 glCompileShaderIncludeARB 编译，使 #include 能从虚拟文件系统解析
+    private void CompileShaderInclude(int shader)
+    {
+        if (GE_GameProgram.ShaderIncludeAvailable)
+        {
+            // OpenTK 4.9.4 将 ARB 扩展函数绑定在嵌套类 GL.Arb 中（长度 -1 表示路径为 null 终止）
+            GL.Arb.CompileShaderInclude(shader, ShaderIncludeSearchPaths.Length, ShaderIncludeSearchPaths, ShaderIncludePathLengths);
+        }
+        else
+        {
+            GL.CompileShader(shader);
+        }
     }
 
     private readonly Dictionary<string, int> uniformLocations = new Dictionary<string, int>();

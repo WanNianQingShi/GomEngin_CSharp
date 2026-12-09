@@ -15,7 +15,7 @@ public class GE_RendTask
     {
         OutputRT0 = new GE_2DRenderTexture();
         OutputRT0.Create();
-        shader0 = new GE_Shader("Assets/Shader/BlitTexture/BlitTexture.vert", "Assets/Shader/BlitTexture/BlitTexture.frag");
+        shader0 = new GE_Shader("Assets/Shader/BlitTexture/BlitTexture");
         material0 = new GE_Material(shader0);
     }
 

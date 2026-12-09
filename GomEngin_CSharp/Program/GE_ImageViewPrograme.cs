@@ -21,8 +21,7 @@ public class GE_ImageViewPrograme:GE_GameProgram
     {
         base.PrepareRenderQueue();
         blitRendTask = new GE_RendTask();
-        blitShader = new GE_Shader("Assets/Shader/BlitTexture/BlitTexture.vert",
-            "Assets/Shader/BlitTexture/BlitTexture.frag");
+        blitShader = new GE_Shader("Assets/Shader/BlitTexture/BlitTexture");
         blitMaterial = new GE_Material(blitShader);
 
         StbImage.stbi_set_flip_vertically_on_load(1);
@@ -52,7 +51,7 @@ public class GE_ImageViewPrograme:GE_GameProgram
         var testCubeMeshFilter = testCube.appendComponent<GE_MeshFilter>();
         testCubeMeshFilter.Mesh = GE_BuiltinMesh.CubeMesh;
         
-        GE_Shader diffShader=new GE_Shader("Assets/Shader/LightModel/Diffuse/Lambert.vert","Assets/Shader/LightModel/Diffuse/Lambert.frag");
+        GE_Shader diffShader=new GE_Shader("Assets/Shader/LightModel/Diffuse/Lambert");
         GE_Material diffMaterial = new GE_Material(diffShader);
         testCubeMeshRenderer.Material = diffMaterial;
         

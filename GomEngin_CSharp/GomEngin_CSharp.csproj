@@ -18,8 +18,4 @@
       <Content Include="Assets\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="AICommend\" />
-    </ItemGroup>
-
 </Project>

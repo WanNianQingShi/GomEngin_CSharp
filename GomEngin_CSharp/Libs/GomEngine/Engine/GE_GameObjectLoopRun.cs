@@ -24,22 +24,13 @@ public class GE_GameObjectLoopRun
             foreach (var componentPair in gameObject.componentMap)
             {
                 var component = (GE_Component)componentPair.Value;
-                var type = component.GetType();
-                
+
                 if (component.firstTimeRun)
                 {
-                    var startMethod = type.GetMethod("Start");
-                    if (startMethod != null)
-                    {
-                        startMethod.Invoke(component, null);
-                    }
+                    component.Start();
                 }
-                
-                var updateMethod = type.GetMethod("Updata");
-                if (updateMethod != null)
-                {
-                    updateMethod.Invoke(component, new object[] { gameTime });
-                }
+
+                component.Updata(gameTime);
             }
         }
     }

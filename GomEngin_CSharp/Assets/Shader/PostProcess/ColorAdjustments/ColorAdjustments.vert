@@ -1,7 +1,4 @@
-﻿#version 330 core
-
-layout (location = 0) in vec2 aPos;
-layout (location = 1) in vec2 aUV;
+﻿#include "/Common/BlitVertInput.glsl"
 
 out vec2 uv;
 

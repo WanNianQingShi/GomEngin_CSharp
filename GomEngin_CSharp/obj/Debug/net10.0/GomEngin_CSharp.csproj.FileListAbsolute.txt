@@ -42,6 +42,10 @@ C:\Users\zhuro\RiderProjects\GomEngin_CSharp\.tmpbuild\GomEngin_CSharp.deps.json
 C:\Users\zhuro\RiderProjects\GomEngin_CSharp\.tmpbuild\GomEngin_CSharp.runtimeconfig.json
 C:\Users\zhuro\RiderProjects\GomEngin_CSharp\.tmpbuild\GomEngin_CSharp.dll
 C:\Users\zhuro\RiderProjects\GomEngin_CSharp\.tmpbuild\GomEngin_CSharp.pdb
-C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\bin\Debug\net10.0\GomEngin_CSharp.runtimeconfig.dev.json
 C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\bin\Debug\net10.0\Assets\Shader\PostProcess\ColorAdjustments\ColorAdjustments.frag
 C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\bin\Debug\net10.0\Assets\Shader\PostProcess\ColorAdjustments\ColorAdjustments.vert
+C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\obj\Debug\net10.0\GomEngin_CSharp.sourcelink.json
+C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\bin\Debug\net10.0\Assets\ShaderLib\Common\Lighting.glsl
+C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\bin\Debug\net10.0\GomEngin_CSharp.runtimeconfig.dev.json
+C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\bin\Debug\net10.0\Assets\ShaderLib\Common\BlitVertInput.glsl
+C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\bin\Debug\net10.0\Assets\ShaderLib\Common\MeshVertInput.glsl

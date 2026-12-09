@@ -1,16 +1,11 @@
-﻿#version 330 core
-
+#include "/Common/Lighting.glsl"
 in vec3 vNormalWS;
 in vec3 vPositionWS;
 in vec2 vUV;
 
 out vec4 FragColor;
 
-uniform vec3 uLightDirWS = vec3(0.0, 1.0, 0.5);
-uniform vec3 uLightColor = vec3(1.0, 1.0, 1.0);
-uniform vec3 uAmbientColor = vec3(0.1, 0.1, 0.1);
-uniform vec3 uDiffuseColor = vec3(0.8, 0.8, 0.8);
-uniform float uLightIntensity = 1.0;
+uniform vec3 uBaseColor=vec3(1.0);
 
 void main()
 {

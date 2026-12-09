@@ -78,7 +78,7 @@ public class GE_MeshRendTask : GE_RendTask
             meshRenderer.Material.Shader.SetMatrix4("uView", viewMatrix);
             meshRenderer.Material.Shader.SetMatrix4("uProjection", projectionMatrix);
 
-            meshRenderer.Material.DeliverPropertyToShader();
+            meshRenderer.Material.ExecuteAllDeliverPropertyToShaderActions();
 
             BindMeshAndDraw(meshFilter.Mesh, meshRenderer.Material);
         }

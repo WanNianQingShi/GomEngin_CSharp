@@ -41,67 +41,67 @@ public class GE_Material
         Shader = shader;
     }
 
-    public void DeliverPropertyToShader()
+    public void DeliverPropertyToShader(GE_Material.MaterialProperty property)
     {
         if (Shader == null) return;
 
         // Scalars
-        foreach (var kv in Properties.IntProperties)
+        foreach (var kv in property.IntProperties)
         {
             Shader.SetInt(kv.Key, kv.Value);
         }
 
-        foreach (var kv in Properties.FloatProperties)
+        foreach (var kv in property.FloatProperties)
         {
             Shader.SetFloat(kv.Key, kv.Value);
         }
 
-        foreach (var kv in Properties.BoolProperties)
+        foreach (var kv in property.BoolProperties)
         {
             Shader.SetBool(kv.Key, kv.Value);
         }
 
         // Vectors
-        foreach (var kv in Properties.Vector2Properties)
+        foreach (var kv in property.Vector2Properties)
         {
             Shader.SetVector2(kv.Key, kv.Value);
         }
 
-        foreach (var kv in Properties.Vector3Properties)
+        foreach (var kv in property.Vector3Properties)
         {
             Shader.SetVector3(kv.Key, kv.Value);
         }
 
-        foreach (var kv in Properties.Vector4Properties)
+        foreach (var kv in property.Vector4Properties)
         {
             Shader.SetVector4(kv.Key, kv.Value);
         }
 
         // Matrices
-        foreach (var kv in Properties.Matrix3Properties)
+        foreach (var kv in property.Matrix3Properties)
         {
             Shader.SetMatrix3(kv.Key, kv.Value);
         }
 
-        foreach (var kv in Properties.Matrix4Properties)
+        foreach (var kv in property.Matrix4Properties)
         {
             Shader.SetMatrix4(kv.Key, kv.Value);
         }
 
         // Arrays
-        foreach (var kv in Properties.FloatArrayProperties)
+        foreach (var kv in property.FloatArrayProperties)
         {
             Shader.SetFloatArray(kv.Key, kv.Value);
         }
 
-        foreach (var kv in Properties.IntArrayProperties)
+        foreach (var kv in property.IntArrayProperties)
         {
             Shader.SetIntArray(kv.Key, kv.Value);
         }
 
         // Textures: bind sequential texture units starting at 0
         int unit = 0;
-        foreach (var kv in Properties.TextureProperties)
+        foreach (var kv in property.TextureProperties)
         {
             int texId = kv.Value;
             if (texId != 0)
@@ -114,7 +114,7 @@ public class GE_Material
             }
         }
 
-        foreach (var kv in Properties.RenderTextureProperties)
+        foreach (var kv in property.RenderTextureProperties)
         {
             var rt = kv.Value;
             if (rt != null && rt.GLTextureID != 0)
@@ -128,11 +128,26 @@ public class GE_Material
         }
 
         GL.ActiveTexture(TextureUnit.Texture0);
+        
+    }
+
+    public void ExecuteAllDeliverPropertyToShaderActions()
+    {
+        if (GE_GlobalShaderProperty.EnableEnhanceGlobalShader)
+        {
+            DeliverPropertyToShader(Properties);
+            DeliverPropertyToShader(GE_GlobalShaderProperty.SharedProperty);
+        }
+        else
+        {
+            DeliverPropertyToShader(GE_GlobalShaderProperty.SharedProperty);
+            DeliverPropertyToShader(Properties);
+        }
     }
 
     public void UseShader()
     {
         Shader?.Use();
-        DeliverPropertyToShader();
+        ExecuteAllDeliverPropertyToShaderActions();
     }
 }

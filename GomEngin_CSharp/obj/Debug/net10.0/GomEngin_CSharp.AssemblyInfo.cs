@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GomEngin_CSharp")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5422c18ac358b5a892891b63ca48e18316c67349")]
 [assembly: System.Reflection.AssemblyProductAttribute("GomEngin_CSharp")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GomEngin_CSharp")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

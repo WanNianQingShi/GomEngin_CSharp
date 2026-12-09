@@ -138,6 +138,7 @@ public class GraphicTool
         new("aPos", 2),
         new("aUV", 2)
     };
+    
     //将贴图source复制给贴图destination
     public static void Blit(GE_Material material, GE_2DRenderTexture source, GE_2DRenderTexture destination)
     {
@@ -161,6 +162,59 @@ public class GraphicTool
 
         GL.BindBuffer(BufferTarget.ElementArrayBuffer, EBO);
         GL.BufferData(BufferTarget.ElementArrayBuffer, indices.Length * sizeof(uint), indices, BufferUsageHint.StaticDraw);
+
+        material.Shader.QiuckSetVertexAttribPointer(VertexAttribProfiles);
+
+        // Bind destination framebuffer and set viewport
+        GL.BindFramebuffer(FramebufferTarget.Framebuffer, destination.FBO);
+        GL.Viewport(0, 0, destination.Width, destination.Height);
+
+        GL.ClearColor(0f, 0f, 0f, 1f);
+        GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
+        
+        material.Properties.RenderTextureProperties["uTexture0"] = source;
+        
+        material.UseShader();
+
+        // Draw
+        GL.DrawElements(PrimitiveType.Triangles, indices.Length, DrawElementsType.UnsignedInt, 0);
+
+        // Cleanup bindings
+        ClearAllBinding();
+
+        // Delete temporary buffers
+        GL.DeleteBuffer(VBO);
+        GL.DeleteBuffer(EBO);
+        GL.DeleteVertexArray(VAO);
+    }
+    
+    //将贴图source复制给贴图destination(无材质)
+    public static void BlitNoMaterial(GE_2DRenderTexture source, GE_2DRenderTexture destination)
+    {
+        float[] vertices =
+        {
+            -1.0f, 1.0f, 0.0f, 1.0f,
+            -1.0f, -1.0f, 0.0f, 0.0f,
+            1.0f, -1.0f, 1.0f, 0.0f,
+            1.0f, 1.0f, 1.0f, 1.0f
+        };
+        uint[] indices = { 0, 1, 2, 0, 2, 3 };
+
+        int VBO = GL.GenBuffer();
+        int VAO = GL.GenVertexArray();
+        int EBO = GL.GenBuffer();
+
+        GL.BindVertexArray(VAO);
+
+        GL.BindBuffer(BufferTarget.ArrayBuffer, VBO);
+        GL.BufferData(BufferTarget.ArrayBuffer, vertices.Length * sizeof(float), vertices, BufferUsageHint.StaticDraw);
+
+        GL.BindBuffer(BufferTarget.ElementArrayBuffer, EBO);
+        GL.BufferData(BufferTarget.ElementArrayBuffer, indices.Length * sizeof(uint), indices, BufferUsageHint.StaticDraw);
+        
+        GE_Shader shader = new GE_Shader("Assets/Shader/BlitTexture/BlitTexture");
+        
+        GE_Material material = new GE_Material(shader);
 
         material.Shader.QiuckSetVertexAttribPointer(VertexAttribProfiles);
 

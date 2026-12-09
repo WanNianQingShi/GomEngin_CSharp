@@ -40,8 +40,7 @@ public class GE_SimpleMeshRendProgram:GE_GameProgram
             Height = WindowHeight,
         };
         
-        blitShader = new GE_Shader("Assets/Shader/BlitTexture/BlitTexture.vert",
-            "Assets/Shader/BlitTexture/BlitTexture.frag");
+        blitShader = new GE_Shader("Assets/Shader/BlitTexture/BlitTexture");
         blitMaterial = new GE_Material(blitShader);
 
         ColorAdjustTask = new GE_ColorAdjustmentRendTask(WindowWidth, WindowHeight);
@@ -67,6 +66,8 @@ public class GE_SimpleMeshRendProgram:GE_GameProgram
     {
         GE_Input.Gamepad.Configure(GamepadIndex, GamepadDeadZone, InvertGamepadStickY);
 
+        GE_GlobalShaderProperty.SetGlobalVector3("uDiffuseColor",new Vector3(1f, 0f, 0f));
+        GE_GlobalShaderProperty.EnableEnhanceGlobalShader = false;
         var camera = new GE_GameObject("Camera");
         var cameraComponent = camera.appendComponent<GE_Camera>();
         cameraComponent.isMainCamera = true;
@@ -87,9 +88,12 @@ public class GE_SimpleMeshRendProgram:GE_GameProgram
         
         testCubeMeshFilter.Mesh = GE_BuiltinMesh.CubeMesh;
         
-        GE_Shader diffShader=new GE_Shader("Assets/Shader/LightModel/Diffuse/Lambert.vert","Assets/Shader/LightModel/Diffuse/Lambert.frag");
-        GE_Material diffMaterial = new GE_Material(diffShader);
-        testCubeMeshRenderer.Material = diffMaterial;
+        GE_Shader diffShader=new GE_Shader("Assets/Shader/LightModel/Diffuse/Lambert");
+        GE_Material diffMaterial0 = new GE_Material(diffShader);
+        GE_Material diffMaterial1 = new GE_Material(diffShader);
+        diffMaterial0.Properties.Vector3Properties["uDiffuseColor"] = new Vector3(1f, 1f, 1f);
+        diffMaterial1.Properties.Vector3Properties["uDiffuseColor"] = new Vector3(0f, 0f, 1f);
+        testCubeMeshRenderer.Material = diffMaterial0;
         //////////////////////
         
         Scene.sceneAssets.appendGameObject(camera);

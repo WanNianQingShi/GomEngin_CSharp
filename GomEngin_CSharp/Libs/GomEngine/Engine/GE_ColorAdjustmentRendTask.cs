@@ -30,12 +30,10 @@ public class GE_ColorAdjustmentRendTask : GE_RendTask
         OutputRT0.Create();
 
         shader0.Dispose();
-        shader0 = new GE_Shader("Assets/Shader/PostProcess/ColorAdjustments/ColorAdjustments.vert",
-            "Assets/Shader/PostProcess/ColorAdjustments/ColorAdjustments.frag");
+        shader0 = new GE_Shader("Assets/Shader/PostProcess/ColorAdjustments/ColorAdjustments");
         material0 = new GE_Material(shader0);
 
-        blitShader = new GE_Shader("Assets/Shader/BlitTexture/BlitTexture.vert",
-            "Assets/Shader/BlitTexture/BlitTexture.frag");
+        blitShader = new GE_Shader("Assets/Shader/BlitTexture/BlitTexture");
         blitMaterial = new GE_Material(blitShader);
     }
 
