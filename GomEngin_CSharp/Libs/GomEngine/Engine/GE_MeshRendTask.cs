@@ -16,8 +16,10 @@ public class GE_MeshRendTask : GE_RendTask
     private int VBO;
     private int EBO;
 
-    public GE_MeshRendTask(int Width, int Height)
+    public GE_MeshRendTask(int width, int height)
     {
+        Width = width;
+        Height = height;
         OutputRT0 = new GE_2DRenderTexture();
         OutputRT0.QuickInit(Width, Height, PixelType.UnsignedByte, PixelInternalFormat.Rgba8, PixelFormat.Rgba, true);
         OutputRT0.Create();

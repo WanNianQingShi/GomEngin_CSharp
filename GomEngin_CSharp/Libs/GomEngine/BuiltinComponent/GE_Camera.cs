@@ -108,6 +108,33 @@ namespace GomEngin_CSharp.Libs.GomEngine
 
         public static IReadOnlyList<GE_Camera> AllCameras => _allCameras.AsReadOnly();
 
+        /// <summary>
+        /// 主渲染目标宽度（像素），由 GE_GameProgram 在窗口初始化与尺寸变化时同步。
+        /// Main render target width in pixels, synchronized by GE_GameProgram.
+        /// </summary>
+        public static int ScreenWidth { get; private set; } = 1024;
+
+        /// <summary>
+        /// 主渲染目标高度（像素）。
+        /// Main render target height in pixels.
+        /// </summary>
+        public static int ScreenHeight { get; private set; } = 768;
+
+        /// <summary>
+        /// 同步主渲染目标尺寸（窗口尺寸变化时调用）。
+        /// Synchronize the main render target size.
+        /// </summary>
+        public static void SetScreenSize(int width, int height)
+        {
+            if (width <= 0 || height <= 0)
+            {
+                return;
+            }
+
+            ScreenWidth = width;
+            ScreenHeight = height;
+        }
+
         #endregion
 
         #region Camera Properties
@@ -216,6 +243,12 @@ namespace GomEngin_CSharp.Libs.GomEngine
         /// </summary>
         public GE_2DRenderTexture targetTexture = null;
 
+        /// <summary>
+        /// 相机渲染管线：每帧 Updata 时执行 Execute()，渲染结果写入 CameraTargerColorRT。
+        /// Camera render pipeline: Execute() runs every Updata and writes into CameraTargerColorRT.
+        /// </summary>
+        public GE_CameraRenderPipline renderPipline = null;
+
         #endregion
 
         #region Computed Matrices
@@ -282,10 +315,20 @@ namespace GomEngin_CSharp.Libs.GomEngine
         {
             base.Updata(gameTime);
 
-            if (enabled)
+            if (!enabled)
             {
-                UpdateMatrices();
+                return;
             }
+
+            UpdateMatrices();
+
+            if (renderPipline == null)
+            {
+                return;
+            }
+
+            renderPipline.Execute();
+            renderPipline.Present();
         }
 
         public override void Ondestory()

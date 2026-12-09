@@ -39,6 +39,9 @@ GomEngin_CSharp/GomEngin_CSharp/
     │   ├── GE_GameObjectLoopRun.cs #     帧调度器：遍历 GameObject/Component 反射回调
     │   ├── GE_RendTask.cs          #     渲染任务基类（后处理：InputRT→OutputRT）
     │   ├── GE_MeshRendTask.cs      #     3D 场景渲染任务（离屏 FBO 绘制网格）
+    │   ├── GE_ColorAdjustmentRendTask.cs # 颜色调整后处理任务
+    │   ├── GE_CameraRenderPipline.cs     #  相机渲染管线基类（Execute 渲染 + Present 输出）
+    │   ├── GE_MeshColorAdjustRenderPipline.cs # 网格渲染+颜色调整的相机管线
     │   ├── GE_RenderTexture.cs     #     GE_2DRenderTexture(FBO+纹理) + GraphicTool 工具
     │   ├── GE_Material.cs          #     材质属性容器，统一下发 uniform
     │   ├── GE_Shader.cs            #     GLSL 编译/链接/Uniform/顶点属性封装
@@ -78,18 +81,18 @@ using (GE_SimpleMeshRendProgram game = new GE_SimpleMeshRendProgram(profile))
 Run()
  ├─ OnLoad()                     # 一次性初始化
  │   ├─ WindowWidth/Height = FramebufferSize
- │   ├─ InitializeGame()         # 【虚】创建 GameObject/组件，填充 Scene
- │   └─ PrepareRenderQueue()     # 【虚】创建 RendTask / Shader / Material
+ │   ├─ GE_Camera.SetScreenSize()          # 同步主渲染目标尺寸（静态）
+ │   ├─ InitializeGame()         # 【虚】创建 GameObject/组件 + 给相机挂 renderPipline
  │
  ├─ 循环 OnUpdateFrame(args)     # 逻辑帧（UpdateFrequency 默认 60Hz）
  │   ├─ GameTime.deltaTime  = args.Time
  │   ├─ GameTime.summedTime += deltaTime
  │   ├─ RunComponentQueue(GameTime)   # 【虚】 → GE_GameObjectLoopRun.EveryUpdate()
+ │   │     └─ GE_Camera.Updata()      # 更新矩阵 → renderPipline.Execute() → renderPipline.Present()
  │   └─ CheckKeyBoardEscape()         # ESC 关闭窗口
  │
  ├─ 循环 OnRenderFrame(args)     # 渲染帧
- │   ├─ RunRenderQueue()         # 【虚】子类实现：RendTask.Rend() → RenderToScreen()
- │   └─ SwapBuffers()            # 呈现
+ │   └─ SwapBuffers()            # 呈现（渲染已在 Updata 阶段完成）
  │
  ├─ OnFramebufferResize()        # 同步 GL.Viewport 与 WindowWidth/Height
  └─ OnUnload()                   # 清理
@@ -118,7 +121,7 @@ type.GetMethod("Updata").Invoke(component, new object[]{ gameTime }); // 每帧
 
 | 类 | 关键成员 | 说明 |
 |---|---|---|
-| `GE_GameProgram : GameWindow` | `Scene`, `WindowWidth/Height`, `GameTime` | 主类；虚方法：`InitializeGame` `PrepareRenderQueue` `RunComponentQueue` `RunRenderQueue` |
+| `GE_GameProgram : GameWindow` | `Scene`, `WindowWidth/Height`, `GameTime` | 主类；虚方法：`InitializeGame` `RunComponentQueue`（渲染不在此层，由相机渲染管线完成） |
 | `GE_GameProgramProfile` | `WindowTitle=60Hz` `1024x768` | 窗口配置 |
 | `GE_Scene` | `name`, `id`, `sceneAssets` | 场景容器 |
 | `GE_SceneAssets` | `gameObjectList`, `appendGameObject(go)` | 场景对象列表；追加时回写 `go.sceneAssets` |
@@ -145,6 +148,8 @@ type.GetMethod("Updata").Invoke(component, new object[]{ gameTime }); // 每帧
 
 | 类 | 说明 |
 |---|---|
+| `GE_CameraRenderPipline` | 可挂载到 `GE_Camera.renderPipline`：`CameraTargerColorRT` 为最终结果；相机每帧 `Updata` 调 `Execute()` 再调 `Present()`（有 `targetTexture` 输出该纹理，主相机输出到屏幕）；`Width/Height` 默认跟随 `GE_Camera.ScreenWidth/Height`；`EnsureCameraTarget()` 按尺寸自动重建 RT |
+| `GE_MeshColorAdjustRenderPipline : GE_CameraRenderPipline` | 原 3D 演示渲染流程：`GE_MeshRendTask.Rend()` → `GE_ColorAdjustmentRendTask.Rend()` → 结果作为 `CameraTargerColorRT` |
 | `GE_RendTask` | 渲染任务基类：`InputRT0`/`OutputRT0`(2D RenderTexture) + `shader0`/`material0`；`Rend()` 默认执行一次 `GraphicTool.Blit` |
 | `GE_MeshRendTask : GE_RendTask` | 3D 渲染：绑定 `OutputRT0` FBO → 按相机 `clearFlags` 清屏 → 开深度测试 → 取 `GE_Camera.Main` 的 VP 矩阵 → 遍历所有 active GameObject（需同时有 MeshFilter+MeshRenderer+Transform 且 active）→ 计算 `MVP=Model·VP` → 上传 `uMVP/uModel/uView/uProjection` → 每帧临时建 VAO/VBO/EBO 绘制后删除 |
 | `GE_2DRenderTexture` | FBO + 颜色纹理 + 可选深度 RBO；`Create()/Destroy()`；`QuickInit(w,h,...)` 重建尺寸 |
@@ -157,15 +162,16 @@ type.GetMethod("Updata").Invoke(component, new object[]{ gameTime }); // 每帧
 **渲染数据流**：
 
 ```
-场景 GameObject ──► MeshRendTask.Rend()
-   ├─ Model（Transform.WorldMatrix）
-   ├─ View × Projection（GE_Camera.Main）
-   ├─ MVP = Model · View · Projection ──► shader uniform
-   └─ DrawElements ──► OutputRT0（离屏FBO）
-                          │
-GraphicTool.RenderToScreen(BlitTexture材质)  ──► 屏幕
-                          │
-                    SwapBuffers()
+GE_Camera.Updata()
+   └─ renderPipline.Execute()
+        ├─ GE_MeshRendTask.Rend()      # Model(Transform.WorldMatrix) × View × Projection（GE_Camera.Main）
+        │     └─ DrawElements ──► MeshRendTask.OutputRT0
+        └─ GE_ColorAdjustmentRendTask.Rend()  # InputRT0=上一步结果 ──► OutputRT0
+                                  └─► CameraTargerColorRT（最终结果）
+   └─ renderPipline.Present()
+        ├─ 相机有 targetTexture ──► GraphicTool.Blit 到该纹理
+        └─ 主相机 ──► GraphicTool.RenderToScreen(CameraTargerColorRT) ──► 屏幕
+OnRenderFrame → SwapBuffers()
 ```
 
 **着色器规约**：
@@ -203,15 +209,33 @@ go.appendComponent<MyRotator>();
 ### 5.2 新增游戏程序
 
 1. 继承 `GE_GameProgram`
-2. 重写 `InitializeGame()` —— new `GE_GameObject`，挂组件，`Scene.sceneAssets.appendGameObject(go)`
-3. 重写 `PrepareRenderQueue()` —— 创建 `GE_MeshRendTask`（传入窗口尺寸，绑定 `SceneAssets`），创建 Blit 材质
-4. 重写 `RunRenderQueue()` —— `RendTask.Rend()` + `GraphicTool.RenderToScreen(...)`
-5. 修改 `Program.cs` Main 中的实例化对象
+2. 重写 `InitializeGame()` —— new `GE_GameObject`，挂组件，`Scene.sceneAssets.appendGameObject(go)`；给相机组件赋 `renderPipline`（如 `new GE_MeshColorAdjustRenderPipline(cameraComponent, Scene.sceneAssets)`）
+3. 不再重写渲染虚方法：渲染由相机在 `Updata()` 中通过 `renderPipline.Execute()/Present()` 完成
+4. 修改 `Program.cs` Main 中的实例化对象
 
-### 5.3 渲染到屏幕与离屏链
+### 5.3 自定义相机渲染管线
 
-- 完整链路：`Multiply` 渲染任务（每个任务一份独立 RenderTarget）→ 最后 `RenderToScreen` 呈现
-- 直接画 2D 图像到纹理，参照 `GE_ImageViewPrograme`（用 StbImageSharp 加载 -> `GE_2DRenderTexture` -> Blit）
+```csharp
+public class MyPipline : GE_CameraRenderPipline
+{
+    public MyPipline(GE_Camera camera) : base(camera) { }
+
+    public override void Execute()
+    {
+        // 在此自由组合 GE_MeshRendTask / GE_ColorAdjustmentRendTask / GraphicTool 等
+        EnsureCameraTarget(Width, Height);   // 尺寸变化会自动重建 CameraTargerColorRT
+        // ... 渲染并写入 CameraTargerColorRT
+    }
+}
+
+cameraComponent.renderPipline = new MyPipline(cameraComponent);
+```
+
+### 5.4 渲染到屏幕与离屏链
+
+- 渲染链由相机管线内部的 RendTask 串联组成，最终结果统一放在 `CameraTargerColorRT`
+- `Present()` 决定输出：`camera.targetTexture != null` → 输出纹理；主相机 → 输出屏幕；否则仅保留在 RT 中
+- 直接画 2D 图像到纹理，参照 `GE_ImageViewPrograme`（`GE_ImageBlitRenderPipline`：加载图片 → Blit 到 CameraTargerColorRT）
 
 ---
 
@@ -221,7 +245,7 @@ go.appendComponent<MyRotator>();
 2. **即绘即删**：`MeshRendTask.BindMeshAndDraw` 每帧重新创建并删除 VAO/VBO/EBO，未缓存到 Mesh。
 3. **无物理/碰撞**：仅 `GE_Plane`（视锥体裁剪原语）与射线函数，无真实物理系统。
 4. **场景纯代码构建**：无序列化/编辑器，无资源加载系统（除 StbImageSharp 图片）。
-5. **单相机主渲染**：`MeshRendTask` 固定使用 `GE_Camera.Main`，多相机/相机 depth 排序仅存在于静态列表中。
+5. **渲染发生在 Updata 阶段**：相机 `Updata()` 内执行管线（含 `RenderToScreen`），`OnRenderFrame` 只做 `SwapBuffers`；`MeshRendTask` 仍固定使用 `GE_Camera.Main`。
 6. **Framebuffer 生命周期**：`GE_2DRenderTexture.Destroy()` 需手动管理；`MeshRendTask.EnsureOutputSize()` 只在渲染尺寸变化时重建。
 7. `RendTask.InputRT0` 需外部赋值，否则 `Blit` 使用空纹理。
 

@@ -24,6 +24,7 @@ public class GE_GameProgram : GameWindow
 
     // 供 GE_Shader 判断是否可使用 glCompileShaderIncludeARB
     public static bool ShaderIncludeAvailable { get; private set; }
+    
 
     private GE_GameObjectLoopRun GameObjectListLoopRunner;
 
@@ -60,9 +61,10 @@ public class GE_GameProgram : GameWindow
             WindowHeight = FramebufferSize.Y;
         }
 
+        GE_Camera.SetScreenSize(WindowWidth, WindowHeight);
+
         PrepareShaderIncludeFiles();
         InitializeGame();
-        PrepareRenderQueue();
     }
 
     protected override void OnUpdateFrame(FrameEventArgs args)
@@ -80,22 +82,13 @@ public class GE_GameProgram : GameWindow
     {
         base.OnRenderFrame(args);
 
-        RunRenderQueue();
-
+        // 渲染由相机渲染管线在 Updata 中完成，此处只负责呈现
         this.SwapBuffers();
     }
 
     protected override void OnUnload()
     {
         base.OnUnload();
-    }
-
-    virtual public void PrepareRenderQueue()
-    {
-    }
-
-    virtual public void RunRenderQueue()
-    {
     }
 
     virtual public void RunComponentQueue(GE_Component.GameTime gameTime = new GE_Component.GameTime())
@@ -116,6 +109,8 @@ public class GE_GameProgram : GameWindow
 
         WindowWidth = e.Width;
         WindowHeight = e.Height;
+
+        GE_Camera.SetScreenSize(e.Width, e.Height);
     }
 
     private void CheckKeyBoardEscape()
