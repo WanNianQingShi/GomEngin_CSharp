@@ -17,22 +17,48 @@ public class GE_MeshColorAdjustRenderPipline : GE_CameraRenderPipline
     /// </summary>
     public GE_ColorAdjustmentRendTask ColorAdjustTask;
 
-    public GE_MeshColorAdjustRenderPipline(GE_Camera camera, GE_Scene scene) : base(camera,scene)
+    public GE_MeshColorAdjustRenderPipline() : base()
     {
-        MeshRendTask = new GE_MeshRendTask(Width, Height)
-        {
-            SceneAssets = scene.sceneAssets,
-        };
+        
+    }
+
+    /// <summary>
+    /// 创建管线并绑定所属游戏程序（场景资源的权威来源）。
+    /// </summary>
+    public GE_MeshColorAdjustRenderPipline(GE_GameProgram program) : base(program)
+    {
+        
+    }
+    
+    public override void InitPipline()
+    {
+        // 重复 InitPipline 时先释放旧的渲染目标，避免 GL 资源泄漏
+        MeshRendTask?.OutputRT0?.Destroy();
+        ColorAdjustTask?.OutputRT0?.Destroy();
+
+        MeshRendTask = new GE_MeshRendTask(Width, Height);
 
         ColorAdjustTask = new GE_ColorAdjustmentRendTask(Width, Height)
         {
             Enable = false,
         };
 
+        // 场景资源直接取自 GE_GameProgram：程序构造时 Scene 已存在，挂载管线即可拿到，
+        // 与相机 GameObject 是否已加入场景无关。
+        GE_SceneAssets? sceneAssets = SceneAssets;
+        if (sceneAssets != null)
+        {
+            MeshRendTask.SceneAssets = sceneAssets;
+        }
+        else
+        {
+            Console.WriteLine("GE_MeshColorAdjustRenderPipline: 管线未绑定有效的 GE_GameProgram，场景渲染将被跳过。");
+        }
+
         CameraTargetColorRT = ColorAdjustTask.OutputRT0;
     }
 
-    public override void Execute()
+       public override void Execute()
     {
         int width = Width;
         int height = Height;

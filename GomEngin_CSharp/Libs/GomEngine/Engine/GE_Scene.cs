@@ -18,6 +18,7 @@ namespace GomEngin_CSharp.Libs.GomEngine
             Console.WriteLine($"创建Scene:{sceneName}  id:{this.id}");
 
             this.sceneAssets = new GE_SceneAssets();
+            this.sceneAssets.linkScene = this;
         }
     }
 }

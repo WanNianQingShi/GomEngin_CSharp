@@ -209,7 +209,7 @@ go.appendComponent<MyRotator>();
 ### 5.2 新增游戏程序
 
 1. 继承 `GE_GameProgram`
-2. 重写 `InitializeGame()` —— new `GE_GameObject`，挂组件，`Scene.sceneAssets.appendGameObject(go)`；给相机组件赋 `renderPipline`（如 `new GE_MeshColorAdjustRenderPipline(cameraComponent, Scene.sceneAssets)`）
+2. 重写 `InitializeGame()` —— new `GE_GameObject`，挂组件，`Scene.sceneAssets.appendGameObject(go)`；给相机挂管线：`cameraComponent.AddRenderPiplineAuto(new GE_MeshColorAdjustRenderPipline(this))`（管线构造时传入 `this`，场景资源来自 `GE_GameProgram.Scene`）
 3. 不再重写渲染虚方法：渲染由相机在 `Updata()` 中通过 `renderPipline.Execute()/Present()` 完成
 4. 修改 `Program.cs` Main 中的实例化对象
 
@@ -218,7 +218,12 @@ go.appendComponent<MyRotator>();
 ```csharp
 public class MyPipline : GE_CameraRenderPipline
 {
-    public MyPipline(GE_Camera camera) : base(camera) { }
+    public MyPipline(GE_GameProgram program) : base(program) { }
+
+    public override void InitPipline()
+    {
+        // 挂载时调用一次：用 SceneAssets / Scene 创建 RendTask
+    }
 
     public override void Execute()
     {
@@ -228,8 +233,10 @@ public class MyPipline : GE_CameraRenderPipline
     }
 }
 
-cameraComponent.renderPipline = new MyPipline(cameraComponent);
+cameraComponent.AddRenderPiplineAuto(new MyPipline(this));
 ```
+
+> 管线通过 `Program` → `Scene` → `SceneAssets` 取场景资源，与相机 GameObject 是否已加入场景无关；新管线派生类不要自行保存 `sceneAssets` 副本，直接读 `SceneAssets` 属性即可。
 
 ### 5.4 渲染到屏幕与离屏链
 

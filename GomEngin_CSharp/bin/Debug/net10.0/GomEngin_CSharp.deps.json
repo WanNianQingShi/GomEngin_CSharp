@@ -9,7 +9,8 @@
       "GomEngin_CSharp/1.0.0": {
         "dependencies": {
           "OpenTK": "4.9.4",
-          "StbImageSharp": "2.30.15"
+          "StbImageSharp": "2.30.16",
+          "StbTrueTypeSharp": "1.26.13"
         },
         "runtime": {
           "GomEngin_CSharp.dll": {}
@@ -36,8 +37,7 @@
         "runtime": {
           "lib/netcoreapp3.1/OpenTK.Audio.OpenAL.dll": {
             "assemblyVersion": "4.9.4.0",
-            "fileVersion": "4.9.4.0",
-            "localPath": "OpenTK.Audio.OpenAL.dll"
+            "fileVersion": "4.9.4.0"
           }
         }
       },
@@ -45,8 +45,7 @@
         "runtime": {
           "lib/netcoreapp3.1/OpenTK.Compute.dll": {
             "assemblyVersion": "4.9.4.0",
-            "fileVersion": "4.9.4.0",
-            "localPath": "OpenTK.Compute.dll"
+            "fileVersion": "4.9.4.0"
           }
         }
       },
@@ -54,8 +53,7 @@
         "runtime": {
           "lib/netstandard2.1/OpenTK.Core.dll": {
             "assemblyVersion": "4.9.4.0",
-            "fileVersion": "4.9.4.0",
-            "localPath": "OpenTK.Core.dll"
+            "fileVersion": "4.9.4.0"
           }
         }
       },
@@ -67,8 +65,7 @@
         "runtime": {
           "lib/netcoreapp3.1/OpenTK.Graphics.dll": {
             "assemblyVersion": "4.9.4.0",
-            "fileVersion": "4.9.4.0",
-            "localPath": "OpenTK.Graphics.dll"
+            "fileVersion": "4.9.4.0"
           }
         }
       },
@@ -76,8 +73,7 @@
         "runtime": {
           "lib/netstandard2.0/OpenTK.Input.dll": {
             "assemblyVersion": "4.9.4.0",
-            "fileVersion": "4.9.4.0",
-            "localPath": "OpenTK.Input.dll"
+            "fileVersion": "4.9.4.0"
           }
         }
       },
@@ -85,8 +81,7 @@
         "runtime": {
           "lib/netcoreapp3.1/OpenTK.Mathematics.dll": {
             "assemblyVersion": "4.9.4.0",
-            "fileVersion": "4.9.4.0",
-            "localPath": "OpenTK.Mathematics.dll"
+            "fileVersion": "4.9.4.0"
           }
         }
       },
@@ -95,32 +90,27 @@
           "runtimes/linux-x64/native/libglfw.so.3": {
             "rid": "linux-x64",
             "assetType": "native",
-            "fileVersion": "0.0.0.0",
-            "localPath": "runtimes/linux-x64/native/libglfw.so.3"
+            "fileVersion": "0.0.0.0"
           },
           "runtimes/osx-arm64/native/libglfw.3.dylib": {
             "rid": "osx-arm64",
             "assetType": "native",
-            "fileVersion": "0.0.0.0",
-            "localPath": "runtimes/osx-arm64/native/libglfw.3.dylib"
+            "fileVersion": "0.0.0.0"
           },
           "runtimes/osx-x64/native/libglfw.3.dylib": {
             "rid": "osx-x64",
             "assetType": "native",
-            "fileVersion": "0.0.0.0",
-            "localPath": "runtimes/osx-x64/native/libglfw.3.dylib"
+            "fileVersion": "0.0.0.0"
           },
           "runtimes/win-x64/native/glfw3.dll": {
             "rid": "win-x64",
             "assetType": "native",
-            "fileVersion": "3.4.0.0",
-            "localPath": "runtimes/win-x64/native/glfw3.dll"
+            "fileVersion": "3.4.0.0"
           },
           "runtimes/win-x86/native/glfw3.dll": {
             "rid": "win-x86",
             "assetType": "native",
-            "fileVersion": "3.4.0.0",
-            "localPath": "runtimes/win-x86/native/glfw3.dll"
+            "fileVersion": "3.4.0.0"
           }
         }
       },
@@ -132,8 +122,7 @@
         "runtime": {
           "lib/netcoreapp3.1/OpenTK.Windowing.Common.dll": {
             "assemblyVersion": "4.9.4.0",
-            "fileVersion": "4.9.4.0",
-            "localPath": "OpenTK.Windowing.Common.dll"
+            "fileVersion": "4.9.4.0"
           }
         }
       },
@@ -147,8 +136,7 @@
         "runtime": {
           "lib/netcoreapp3.1/OpenTK.Windowing.Desktop.dll": {
             "assemblyVersion": "4.9.4.0",
-            "fileVersion": "4.9.4.0",
-            "localPath": "OpenTK.Windowing.Desktop.dll"
+            "fileVersion": "4.9.4.0"
           }
         }
       },
@@ -160,17 +148,23 @@
         "runtime": {
           "lib/netcoreapp3.1/OpenTK.Windowing.GraphicsLibraryFramework.dll": {
             "assemblyVersion": "4.9.4.0",
-            "fileVersion": "4.9.4.0",
-            "localPath": "OpenTK.Windowing.GraphicsLibraryFramework.dll"
+            "fileVersion": "4.9.4.0"
           }
         }
       },
-      "StbImageSharp/2.30.15": {
+      "StbImageSharp/2.30.16": {
         "runtime": {
-          "lib/netstandard2.0/StbImageSharp.dll": {
-            "assemblyVersion": "2.30.15.0",
-            "fileVersion": "2.30.15.0",
-            "localPath": "StbImageSharp.dll"
+          "lib/net8.0/StbImageSharp.dll": {
+            "assemblyVersion": "2.30.16.0",
+            "fileVersion": "2.30.16.0"
+          }
+        }
+      },
+      "StbTrueTypeSharp/1.26.13": {
+        "runtime": {
+          "lib/net8.0/StbTrueTypeSharp.dll": {
+            "assemblyVersion": "1.26.13.0",
+            "fileVersion": "1.26.13.0"
           }
         }
       }
@@ -259,12 +253,19 @@
       "path": "opentk.windowing.graphicslibraryframework/4.9.4",
       "hashPath": "opentk.windowing.graphicslibraryframework.4.9.4.nupkg.sha512"
     },
-    "StbImageSharp/2.30.15": {
+    "StbImageSharp/2.30.16": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-7QqbupVhz2kcFUPTgMw4iHR9rYDHGundzzee19Mwmd1typ2Lnv8EVJcLJxlkeBM2+4ex0NwsMtdbGSJctp1XCQ==",
-      "path": "stbimagesharp/2.30.15",
-      "hashPath": "stbimagesharp.2.30.15.nupkg.sha512"
+      "sha512": "sha512-qg1i+NHihXVKLKYacGKrauhSQIGL31eBWcTC4Vc7jnGmBFj87LkRuCdXB5aDZisWMRnB6x2mcfwYXQxMWEG/lw==",
+      "path": "stbimagesharp/2.30.16",
+      "hashPath": "stbimagesharp.2.30.16.nupkg.sha512"
+    },
+    "StbTrueTypeSharp/1.26.13": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-vfl9hIROP2CeDSqPTVxfXrH/ZaFN6o6h0EsoG9aSzErrXUTwp8bZ4NpycVMSKtdmPGBI4eyvTIg1yzGs1jthMw==",
+      "path": "stbtruetypesharp/1.26.13",
+      "hashPath": "stbtruetypesharp.1.26.13.nupkg.sha512"
     }
   }
 }

@@ -48,4 +48,4 @@ C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\obj\Debug\net10.0\G
 C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\bin\Debug\net10.0\Assets\ShaderLib\Common\Lighting.glsl
 C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\bin\Debug\net10.0\Assets\ShaderLib\Common\BlitVertInput.glsl
 C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\bin\Debug\net10.0\Assets\ShaderLib\Common\MeshVertInput.glsl
-C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\bin\Debug\net10.0\GomEngin_CSharp.runtimeconfig.dev.json
+C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\bin\Debug\net10.0\StbTrueTypeSharp.dll
