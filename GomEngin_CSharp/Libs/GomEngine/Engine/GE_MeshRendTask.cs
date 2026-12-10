@@ -64,10 +64,12 @@ public class GE_MeshRendTask : GE_RendTask
 
             GE_MeshFilter meshFilter = gameObject.getComponent<GE_MeshFilter>();
             GE_MeshRenderer meshRenderer = gameObject.getComponent<GE_MeshRenderer>();
+            GE_GameObjectProps gameObjectProps = gameObject.getComponent<GE_GameObjectProps>();
 
             if (meshFilter == null || meshRenderer == null) continue;
             if (meshFilter.Mesh == null || meshRenderer.Material == null) continue;
             if (!meshFilter.active || !meshRenderer.active) continue;
+            if (camera.cullingMask != -1 && ((1<<gameObjectProps.Layer) & camera.cullingMask)==0x0) continue;
 
             GE_Transform transform = gameObject.getComponent<GE_Transform>();
             if (transform == null) continue;

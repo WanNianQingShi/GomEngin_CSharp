@@ -37,6 +37,8 @@ public class GE_CameraRenderPipline
     public GE_2DRenderTexture CameraTargetColorRT;
 
     private GE_Material presentMaterial;
+    
+    public bool IgnorePresentLimit = false;
 
     /// <summary>
     /// 创建管线并绑定所属游戏程序；InitPipline 由 GE_Camera 挂载管线时调用（那时相机已确定）。
@@ -76,21 +78,24 @@ public class GE_CameraRenderPipline
     /// </summary>
     public virtual void Present()
     {
-        if (CameraTargetColorRT == null)
+        if (!IgnorePresentLimit)
         {
-            return;
-        }
+            if (CameraTargetColorRT == null)
+            {
+                return;
+            }
 
-        if (Camera.targetTexture != null)
-        {
-            EnsurePresentMaterial();
-            GraphicTool.Blit(presentMaterial, CameraTargetColorRT, Camera.targetTexture);
-            return;
-        }
+            if (Camera.targetTexture != null)
+            {
+                EnsurePresentMaterial();
+                GraphicTool.Blit(presentMaterial, CameraTargetColorRT, Camera.targetTexture);
+                return;
+            }
 
-        if (!Camera.isMainCamera)
-        {
-            return;
+            if (!Camera.isMainCamera)
+            {
+                return;
+            }
         }
 
         EnsurePresentMaterial();

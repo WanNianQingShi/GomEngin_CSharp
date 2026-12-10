@@ -49,4 +49,8 @@ C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\bin\Debug\net10.0\A
 C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\bin\Debug\net10.0\Assets\ShaderLib\Common\BlitVertInput.glsl
 C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\bin\Debug\net10.0\Assets\ShaderLib\Common\MeshVertInput.glsl
 C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\bin\Debug\net10.0\StbTrueTypeSharp.dll
+C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\bin\Debug\net10.0\Assets\Shader\UI\UISolid.frag
+C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\bin\Debug\net10.0\Assets\Shader\UI\UISolid.vert
+C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\bin\Debug\net10.0\Assets\Shader\UI\UIText.frag
+C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\bin\Debug\net10.0\Assets\Shader\UI\UIText.vert
 C:\Users\zhuro\RiderProjects\GomEngin_CSharp\GomEngin_CSharp\bin\Debug\net10.0\GomEngin_CSharp.runtimeconfig.dev.json
