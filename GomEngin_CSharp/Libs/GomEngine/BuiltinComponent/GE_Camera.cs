@@ -161,7 +161,7 @@ namespace GomEngin_CSharp.Libs.GomEngine
         /// 渲染优先级（数值越小越先渲染）。
         /// Render priority (lower values render first).
         /// </summary>
-        public int depth = 0;
+        public int depth = 9999;
 
         /// <summary>
         /// 投影模式（透视/正交）。
@@ -248,6 +248,34 @@ namespace GomEngin_CSharp.Libs.GomEngine
         /// Camera render pipeline: Execute() runs every Updata and writes into CameraTargerColorRT.
         /// </summary>
         public GE_CameraRenderPipline renderPipline = null;
+        
+        public void AddRenderPiplineAuto(GE_CameraRenderPipline pipline)
+        {
+            if (pipline == null)
+            {
+                Console.WriteLine($"Camera:{cameraName}  挂载渲染管线失败：pipline 为 null");
+                return;
+            }
+
+            if (pipline.Program == null)
+            {
+                Console.WriteLine($"Camera:{cameraName}  挂载渲染管线时未绑定 GE_GameProgram，场景渲染将不可用");
+            }
+
+            renderPipline = pipline;
+            renderPipline.Camera = this;
+            renderPipline.InitPipline();
+        }
+        
+        public void AddRenderPiplineByClass<T>(GE_GameProgram program) where T : GE_CameraRenderPipline, new()
+        {
+            renderPipline = new T
+            {
+                Program = program,
+            };
+            renderPipline.Camera = this;
+            renderPipline.InitPipline();
+        }
 
         #endregion
 

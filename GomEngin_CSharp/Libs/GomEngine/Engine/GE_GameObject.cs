@@ -11,6 +11,10 @@ namespace GomEngin_CSharp.Libs.GomEngine
         public uint id;
         private static uint idCount = 0;
 
+        public GE_Scene linkScene;
+        
+        public GE_GameObject parent;
+
         public GE_SceneAssets sceneAssets;
 
         public Dictionary<Type, object> componentMap = new Dictionary<Type, object>();

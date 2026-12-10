@@ -35,7 +35,10 @@ public class GE_SimpleMeshRendProgram:GE_GameProgram
         cameraComponent.allowHDR = true;
 
         // 给相机挂载渲染管线：网格渲染 → 颜色调整 → 上屏
-        cameraComponent.renderPipline = new GE_MeshColorAdjustRenderPipline(cameraComponent, Scene);
+        // 构造时传入当前游戏程序（this），管线从程序的 Scene 取场景资源，
+        // 不依赖相机是否已加入场景
+        GE_MeshColorAdjustRenderPipline meshColorAdjustRenderPipline = new GE_MeshColorAdjustRenderPipline(this);
+        cameraComponent.AddRenderPiplineAuto(meshColorAdjustRenderPipline);
 
         GE_Transform cameraTransform = camera.getComponent<GE_Transform>();
         cameraTransform.position = new Vector3(0, 0, 3);

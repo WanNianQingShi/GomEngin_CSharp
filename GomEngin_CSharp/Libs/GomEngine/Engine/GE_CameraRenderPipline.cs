@@ -10,11 +10,26 @@ namespace GomEngin_CSharp.Libs.GomEngine;
 public class GE_CameraRenderPipline
 {
     /// <summary>
+    /// 所属游戏程序：场景（GE_Scene）的唯一权威来源。
+    /// GE_GameProgram 在构造时就已创建 Scene，因此挂载管线时就能直接拿到场景资源，
+    /// 不再依赖 GameObject.linkScene（相机可能还没加入场景）。
+    /// </summary>
+    public GE_GameProgram? Program;
+
+    /// <summary>
     /// 所属相机。
     /// </summary>
     public GE_Camera Camera;
 
-    public GE_Scene Scene;
+    /// <summary>
+    /// 所属场景，跟随 Program（Program 为空时为 null）。
+    /// </summary>
+    public GE_Scene? Scene => Program?.Scene;
+
+    /// <summary>
+    /// 场景资源：渲染任务的唯一数据源。
+    /// </summary>
+    public GE_SceneAssets? SceneAssets => Scene?.sceneAssets;
 
     /// <summary>
     /// 最终渲染结果（整条管线渲染完成的颜色缓冲）。
@@ -23,10 +38,20 @@ public class GE_CameraRenderPipline
 
     private GE_Material presentMaterial;
 
-    public GE_CameraRenderPipline(GE_Camera camera,GE_Scene scene)
+    /// <summary>
+    /// 创建管线并绑定所属游戏程序；InitPipline 由 GE_Camera 挂载管线时调用（那时相机已确定）。
+    /// </summary>
+    public GE_CameraRenderPipline(GE_GameProgram program)
     {
-        Camera = camera;
-        Scene = scene;
+        Program = program;
+    }
+
+    public GE_CameraRenderPipline()
+    {
+    }
+    
+    public virtual void InitPipline()
+    {
     }
 
     /// <summary>
