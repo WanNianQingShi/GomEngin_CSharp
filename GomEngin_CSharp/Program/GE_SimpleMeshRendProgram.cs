@@ -24,6 +24,22 @@ public class GE_SimpleMeshRendProgram:GE_GameProgram
     private GE_CrispTextRenderer? sceneInfoText;
     private float overlayTimer;
     private int overlayFrameCount;
+
+    /// <summary>
+    /// 层级验证：最高级物体绕 Y 轴自转速度（度/秒）。
+    /// </summary>
+    private const float HierarchyRootSpinSpeed = 45f;
+
+    /// <summary>
+    /// 层级验证日志刷新间隔（秒）。
+    /// </summary>
+    private const float HierarchyLogInterval = 1.0f;
+
+    private GE_GameObject? hierarchyRoot;
+    private GE_GameObject? hierarchyChild;
+    private GE_GameObject? hierarchyGrandchild;
+    private GE_Transform? hierarchyRootTransform;
+    private float hierarchyLogTimer;
     
     public GE_SimpleMeshRendProgram(GE_GameProgramProfile profile):base(profile)
     {
@@ -32,9 +48,11 @@ public class GE_SimpleMeshRendProgram:GE_GameProgram
     public override void RunComponentQueue(GE_Component.GameTime gameTime)
     {
         GE_Input.Update(JoystickStates, KeyboardState, MouseState);
+        RotateHierarchyRoot(gameTime);
         base.RunComponentQueue(gameTime);
         ApplyCursorRequest();
         UpdateDebugOverlay(gameTime);
+        LogHierarchyState(gameTime);
     }
 
     public override void InitializeGame()
@@ -86,6 +104,27 @@ public class GE_SimpleMeshRendProgram:GE_GameProgram
         GE_Material diffMaterial0 = new GE_Material(diffShader);
         GE_Material diffMaterial1 = new GE_Material(diffShader);
         testCubeMeshRenderer.Material = diffMaterial0;
+        //////////////////////
+
+        // ===== 层级验证：HierarchyRoot（自转）→ HierarchyChild → HierarchyGrandchild =====
+        hierarchyRoot = CreateHierarchyCube("HierarchyRoot", diffShader, new Vector3(1f, 0.85f, 0.2f));
+        hierarchyChild = CreateHierarchyCube("HierarchyChild", diffShader, new Vector3(0.2f, 0.8f, 1f));
+        hierarchyGrandchild = CreateHierarchyCube("HierarchyGrandchild", diffShader, new Vector3(0.3f, 1f, 0.4f));
+
+        // worldPositionStays:false —— 直接把现有本地值当作相对新父对象的值
+        hierarchyRoot.AddChild(hierarchyChild, false);
+        hierarchyChild.AddChild(hierarchyGrandchild, false);
+
+        hierarchyRootTransform = hierarchyRoot.getComponent<GE_Transform>();
+        hierarchyRootTransform.position = new Vector3(2.5f, 0f, -2f);
+
+        GE_Transform hierarchyChildTransform = hierarchyChild.getComponent<GE_Transform>();
+        hierarchyChildTransform.position = new Vector3(2f, 0f, 0f);   // 相对 Root
+        hierarchyChildTransform.scale = new Vector3(0.5f, 0.5f, 0.5f);
+
+        GE_Transform hierarchyGrandchildTransform = hierarchyGrandchild.getComponent<GE_Transform>();
+        hierarchyGrandchildTransform.position = new Vector3(0f, 1.2f, 0f); // 相对 Child
+        hierarchyGrandchildTransform.scale = new Vector3(0.5f, 0.5f, 0.5f);
         //////////////////////
 
         var mainLight = new GE_GameObject("MainLight");
@@ -190,11 +229,85 @@ public class GE_SimpleMeshRendProgram:GE_GameProgram
         // Scene.sceneAssets.appendGameObject(spotLight);
         Scene.sceneAssets.appendGameObject(testCube);
 
+        Scene.sceneAssets.appendGameObject(hierarchyRoot);
+        Scene.sceneAssets.appendGameObject(hierarchyChild);
+        Scene.sceneAssets.appendGameObject(hierarchyGrandchild);
+
         Scene.sceneAssets.appendGameObject(uiPanelFPS);
         Scene.sceneAssets.appendGameObject(uiPanelSceneInfo);
 
         // UI 相机最后加入场景：相机渲染顺序 = 场景列表顺序，保证 UI 在主相机之后渲染
         Scene.sceneAssets.appendGameObject(uiCamera);
+    }
+
+    /// <summary>
+    /// 创建一个带颜色的立方体（用于层级验证）。
+    /// </summary>
+    private GE_GameObject CreateHierarchyCube(string name, GE_Shader shader, Vector3 baseColor)
+    {
+        var cube = new GE_GameObject(name);
+
+        var meshFilter = cube.appendComponent<GE_MeshFilter>();
+        meshFilter.Mesh = GE_BuiltinMesh.CubeMesh;
+
+        var material = new GE_Material(shader);
+        material.Properties.Vector3Properties["uBaseColor"] = baseColor;
+
+        var meshRenderer = cube.appendComponent<GE_MeshRenderer>();
+        meshRenderer.Material = material;
+
+        cube.getComponent<GE_GameObjectProps>().SetLayer(1);
+
+        return cube;
+    }
+
+    /// <summary>
+    /// 让层级最高级物体绕 Y 轴自转（affectChildren 默认 true，子对象应跟随）。
+    /// </summary>
+    private void RotateHierarchyRoot(GE_Component.GameTime gameTime)
+    {
+        if (hierarchyRootTransform == null)
+        {
+            return;
+        }
+
+        hierarchyRootTransform.Rotate(
+            new Vector3(0f, HierarchyRootSpinSpeed * gameTime.deltaTime, 0f),
+            GE_Transform.Space.Self);
+    }
+
+    /// <summary>
+    /// 定时打印层级验证信息：本地值应保持不变，世界位置应随父对象旋转。
+    /// </summary>
+    private void LogHierarchyState(GE_Component.GameTime gameTime)
+    {
+        if (hierarchyRoot == null || hierarchyChild == null || hierarchyGrandchild == null)
+        {
+            return;
+        }
+
+        hierarchyLogTimer += gameTime.deltaTime;
+        if (hierarchyLogTimer < HierarchyLogInterval)
+        {
+            return;
+        }
+
+        hierarchyLogTimer = 0f;
+
+    }
+
+    /// <summary>
+    /// 描述一个节点的父对象、本地位置与世界位置。
+    /// </summary>
+    private static string DescribeHierarchyNode(GE_GameObject gameObject)
+    {
+        GE_Transform transform = gameObject.getComponent<GE_Transform>();
+        Vector3 world = transform.GetWorldPosition();
+
+        return $"{gameObject.name} parent={(gameObject.parent == null ? "none" : gameObject.parent.name)} " +
+               $"children={gameObject.children.Count} " +
+               $"local=({transform.position.X:F2},{transform.position.Y:F2},{transform.position.Z:F2}) " +
+               $"world=({world.X:F2},{world.Y:F2},{world.Z:F2})";
     }
 
     /// <summary>

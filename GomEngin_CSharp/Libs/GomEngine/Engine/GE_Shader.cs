@@ -123,16 +123,6 @@ public class GE_Shader
         return location;
     }
     
-    protected virtual void Dispose(bool disposing)
-    {
-        if (!disposed)
-        {
-            GL.DeleteProgram(Handle);
-
-            disposed = true;
-        }
-    }
-
     public int GetAttribLocation(string attrib)
     {
         return GL.GetAttribLocation(Handle, attrib);
@@ -392,12 +382,14 @@ public class GE_Shader
         }
     }
     
-    ~GE_Shader()
+
+    protected virtual void Dispose(bool disposing)
     {
-        Dispose();
-        if (disposed == false)
+        if (!disposed)
         {
-            Console.WriteLine("GPU Resource leak! Did you forget to call Dispose()?");
+            GL.DeleteProgram(Handle);
+
+            disposed = true;
         }
     }
     

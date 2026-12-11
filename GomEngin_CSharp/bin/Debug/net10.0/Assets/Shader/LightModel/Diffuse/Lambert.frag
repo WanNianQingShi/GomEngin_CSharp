@@ -12,6 +12,5 @@ void main()
     vec3 normalWS = normalize(vNormalWS);
     vec3 albedo = uBaseColor;
 
-    // Multi-light accumulation: ambient + sum of per-light diffuse contributions
-    FragColor = vec4(ComputeLighting(vPositionWS, normalWS, albedo), 1.0);
+    FragColor = vec4(ComputeLighting(vPositionWS, normalWS, albedo)+albedo*vec3(0.1), 1.0);
 }
